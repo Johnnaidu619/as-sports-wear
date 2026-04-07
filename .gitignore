@@ -1,7 +1,0 @@
-.env
-settings.local.json
-venev/
-app/static/images/uploads/
-venv/
-__pycache__/
-*.pyc
