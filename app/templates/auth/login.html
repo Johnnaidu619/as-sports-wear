@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - {{ site_settings.site_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-gradient {
+        background: linear-gradient(135deg, #111827 0%, #1f2937 50%, #111827 100%);
+    }
+
+    .auth-card {
+        transition: all 0.3s ease;
+    }
+    .auth-card:hover {
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+    }
+
+    .input-group {
+        position: relative;
+    }
+    .input-group i {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #9ca3af;
+        transition: all 0.3s ease;
+    }
+    .input-group input:focus + i,
+    .input-group input:focus ~ i {
+        color: #dc2626;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+        animation: fadeIn 0.5s ease forwards;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+    }
+    .animate-float {
+        animation: float 3s ease-in-out infinite;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-gradient min-h-[80vh] flex items-center justify-center py-8 md:py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+    <!-- Animated Background -->
+    <div class="absolute inset-0 overflow-hidden">
+        <div class="absolute top-5 left-5 md:top-10 md:left-10 w-40 md:w-72 h-40 md:h-72 bg-primary-500/10 rounded-full blur-3xl animate-pulse"></div>
+        <div class="absolute bottom-5 right-5 md:bottom-10 md:right-10 w-48 md:w-96 h-48 md:h-96 bg-accent-500/10 rounded-full blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
+        <div class="absolute top-1/2 left-1/4 w-32 md:w-48 h-32 md:h-48 bg-primary-500/5 rounded-full blur-2xl animate-float hidden sm:block"></div>
+    </div>
+
+    <div class="max-w-md w-full relative z-10">
+        <div class="bg-white/95 backdrop-blur-sm rounded-2xl md:rounded-3xl shadow-2xl p-6 md:p-10 auth-card border border-gray-100 animate-fade-in">
+            <!-- Header -->
+            <div class="text-center mb-6 md:mb-8">
+                <div class="w-16 h-16 md:w-20 md:h-20 bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl md:rounded-2xl flex items-center justify-center mx-auto mb-3 md:mb-4 shadow-lg shadow-primary-500/30 animate-float">
+                    <i class="fas fa-user text-2xl md:text-3xl text-white"></i>
+                </div>
+                <h1 class="text-2xl md:text-3xl font-display font-bold text-gray-800">Welcome Back</h1>
+                <p class="text-gray-500 mt-1.5 md:mt-2 text-sm md:text-base">Sign in to your account</p>
+            </div>
+
+            <form action="{{ url_for('auth.login') }}" method="POST" class="space-y-4 md:space-y-5">
+                <!-- Email -->
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-1.5 md:mb-2 text-sm">Email Address</label>
+                    <div class="input-group">
+                        <input type="email" name="email" required
+                            class="w-full border-2 border-gray-200 rounded-lg md:rounded-xl pl-10 md:pl-12 pr-4 py-3 md:py-4 focus:outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 transition text-sm md:text-base"
+                            placeholder="your@email.com">
+                        <i class="fas fa-envelope text-sm md:text-base"></i>
+                    </div>
+                </div>
+
+                <!-- Password -->
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-1.5 md:mb-2 text-sm">Password</label>
+                    <div class="input-group">
+                        <input type="password" name="password" required
+                            class="w-full border-2 border-gray-200 rounded-lg md:rounded-xl pl-10 md:pl-12 pr-4 py-3 md:py-4 focus:outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 transition text-sm md:text-base"
+                            placeholder="Enter your password">
+                        <i class="fas fa-lock text-sm md:text-base"></i>
+                    </div>
+                </div>
+
+                <!-- Remember & Forgot -->
+                <div class="flex items-center justify-between">
+                    <label class="flex items-center cursor-pointer group">
+                        <input type="checkbox" name="remember" class="w-4 h-4 md:w-5 md:h-5 rounded border-gray-300 text-primary-600 focus:ring-primary-500">
+                        <span class="ml-2 text-gray-600 group-hover:text-gray-800 transition text-sm md:text-base">Remember me</span>
+                    </label>
+                    <a href="{{ url_for('auth.forgot_password') }}" class="text-primary-600 hover:text-primary-700 text-xs md:text-sm font-semibold transition">Forgot password?</a>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="w-full bg-gradient-to-r from-primary-500 to-primary-600 text-white py-3 md:py-4 rounded-xl font-bold uppercase tracking-wide hover:from-primary-600 hover:to-primary-700 transition shadow-lg hover:shadow-primary-500/50 flex items-center justify-center group text-sm md:text-base">
+                    <i class="fas fa-sign-in-alt mr-2 group-hover:translate-x-1 transition-transform"></i>
+                    Sign In
+                </button>
+            </form>
+
+            <!-- Register Link -->
+            <div class="mt-6 md:mt-8 text-center">
+                <p class="text-gray-600 text-sm md:text-base">Don't have an account?
+                    <a href="{{ url_for('auth.register') }}" class="text-primary-600 font-bold hover:text-primary-700 transition">
+                        Sign up <i class="fas fa-arrow-right ml-1"></i>
+                    </a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Trust Badges -->
+        <div class="flex justify-center items-center gap-4 md:gap-8 mt-6 md:mt-8 text-gray-400 animate-fade-in" style="animation-delay: 0.2s;">
+            <div class="flex items-center">
+                <i class="fas fa-shield-alt mr-1.5 md:mr-2 text-sm md:text-base"></i>
+                <span class="text-xs md:text-sm">Secure</span>
+            </div>
+            <div class="flex items-center">
+                <i class="fas fa-lock mr-1.5 md:mr-2 text-sm md:text-base"></i>
+                <span class="text-xs md:text-sm">Encrypted</span>
+            </div>
+            <div class="flex items-center">
+                <i class="fas fa-user-check mr-1.5 md:mr-2 text-sm md:text-base"></i>
+                <span class="text-xs md:text-sm">Private</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

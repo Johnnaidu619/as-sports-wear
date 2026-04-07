@@ -1,0 +1,125 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Gallery - Admin{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl md:text-3xl font-display font-bold text-gray-800">Gallery</h1>
+            <p class="text-gray-500 mt-1">Manage your gallery images</p>
+        </div>
+        <a href="{{ url_for('admin.gallery_add') }}" class="inline-flex items-center justify-center bg-gradient-to-r from-primary-500 to-primary-600 text-white px-6 py-3 rounded-xl font-semibold hover:from-primary-600 hover:to-primary-700 transition shadow-lg">
+            <i class="fas fa-plus mr-2"></i>Add Images
+        </a>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="bg-white rounded-xl p-4 border border-gray-100">
+            <div class="flex items-center">
+                <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+                    <i class="fas fa-images text-blue-600"></i>
+                </div>
+                <div>
+                    <p class="text-2xl font-bold text-gray-800">{{ total }}</p>
+                    <p class="text-gray-500 text-sm">Total Images</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gallery Grid -->
+    {% if images %}
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="p-4 md:p-6">
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                {% for image in images %}
+                <div class="group relative aspect-square rounded-xl overflow-hidden border-2 border-gray-100 hover:border-primary-500 transition">
+                    <img src="{{ image.image }}" alt="{{ image.title or 'Gallery image' }}" class="w-full h-full object-cover">
+
+                    <!-- Overlay -->
+                    <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center p-2">
+                        {% if image.title %}
+                        <p class="text-white text-sm font-semibold text-center truncate w-full mb-2">{{ image.title }}</p>
+                        {% endif %}
+
+                        <div class="flex gap-2">
+                            <a href="{{ url_for('admin.gallery_edit', image_id=image.id) }}" class="w-8 h-8 bg-white rounded-lg flex items-center justify-center text-gray-700 hover:bg-primary-500 hover:text-white transition">
+                                <i class="fas fa-edit text-sm"></i>
+                            </a>
+                            <form action="{{ url_for('admin.gallery_toggle', image_id=image.id) }}" method="POST" class="inline">
+                                <button type="submit" class="w-8 h-8 bg-white rounded-lg flex items-center justify-center text-gray-700 hover:bg-yellow-500 hover:text-white transition">
+                                    <i class="fas fa-{{ 'eye' if image.is_active else 'eye-slash' }} text-sm"></i>
+                                </button>
+                            </form>
+                            <form action="{{ url_for('admin.gallery_delete', image_id=image.id) }}" method="POST" class="inline" onsubmit="return confirm('Delete this image?')">
+                                <button type="submit" class="w-8 h-8 bg-white rounded-lg flex items-center justify-center text-gray-700 hover:bg-red-500 hover:text-white transition">
+                                    <i class="fas fa-trash text-sm"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Status Badge -->
+                    {% if not image.is_active %}
+                    <div class="absolute top-2 left-2">
+                        <span class="bg-red-500 text-white text-xs px-2 py-1 rounded-full">Hidden</span>
+                    </div>
+                    {% endif %}
+
+                    <!-- Tags -->
+                    {% if image.tags %}
+                    <div class="absolute bottom-2 left-2 right-2">
+                        <div class="flex flex-wrap gap-1">
+                            {% for tag in image.tags[:2] %}
+                            <span class="bg-black/50 text-white text-xs px-2 py-0.5 rounded-full">{{ tag }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        {% set total_pages = (total / per_page)|round(0, 'ceil')|int %}
+        {% if total_pages > 1 %}
+        <div class="border-t border-gray-100 px-6 py-4">
+            <div class="flex items-center justify-between">
+                <p class="text-gray-500 text-sm">
+                    Showing {{ ((page - 1) * per_page) + 1 }} to {{ [page * per_page, total]|min }} of {{ total }} images
+                </p>
+                <div class="flex gap-2">
+                    {% if page > 1 %}
+                    <a href="{{ url_for('admin.gallery', page=page-1) }}" class="px-4 py-2 bg-gray-100 rounded-lg text-gray-600 hover:bg-gray-200 transition">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                    {% endif %}
+                    {% if page < total_pages %}
+                    <a href="{{ url_for('admin.gallery', page=page+1) }}" class="px-4 py-2 bg-gray-100 rounded-lg text-gray-600 hover:bg-gray-200 transition">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% else %}
+    <!-- Empty State -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-12 text-center">
+        <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
+            <i class="fas fa-images text-3xl text-gray-400"></i>
+        </div>
+        <h3 class="text-xl font-bold text-gray-800 mb-2">No images yet</h3>
+        <p class="text-gray-500 mb-6">Upload your first gallery image to get started</p>
+        <a href="{{ url_for('admin.gallery_add') }}" class="inline-flex items-center bg-primary-500 text-white px-6 py-3 rounded-xl font-semibold hover:bg-primary-600 transition">
+            <i class="fas fa-plus mr-2"></i>Add Images
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

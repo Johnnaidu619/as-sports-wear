@@ -1,0 +1,246 @@
+{% extends 'base.html' %}
+
+{% block title %}Payment - {{ site_settings.site_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-gradient {
+        background: linear-gradient(135deg, #111827 0%, #1f2937 50%, #111827 100%);
+    }
+
+    .payment-card {
+        transition: all 0.3s ease;
+    }
+    .payment-card:hover {
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+        animation: fadeIn 0.5s ease forwards;
+    }
+
+    @keyframes pulse-glow {
+        0%, 100% { box-shadow: 0 0 20px rgba(220, 38, 38, 0.3); }
+        50% { box-shadow: 0 0 40px rgba(220, 38, 38, 0.5); }
+    }
+    .pulse-glow {
+        animation: pulse-glow 2s ease-in-out infinite;
+    }
+
+    .order-item {
+        transition: all 0.3s ease;
+    }
+    .order-item:hover {
+        background-color: #f9fafb;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-gradient relative overflow-hidden py-10 md:py-16">
+    <div class="absolute inset-0 overflow-hidden">
+        <div class="absolute top-5 left-5 md:top-10 md:left-10 w-40 md:w-72 h-40 md:h-72 bg-primary-500/10 rounded-full blur-3xl animate-pulse"></div>
+        <div class="absolute bottom-5 right-5 md:bottom-10 md:right-10 w-48 md:w-96 h-48 md:h-96 bg-accent-500/10 rounded-full blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="text-center">
+            <div class="inline-flex items-center bg-green-500/20 text-green-400 px-3 md:px-4 py-1.5 md:py-2 rounded-full text-xs md:text-sm font-semibold mb-3 md:mb-4">
+                <i class="fas fa-lock mr-2"></i>
+                Secure Payment
+            </div>
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-display font-bold text-white mb-2">
+                COMPLETE <span class="gradient-text">PAYMENT</span>
+            </h1>
+            <p class="text-gray-400 text-sm md:text-base">Your order is ready. Complete the payment to confirm.</p>
+        </div>
+    </div>
+
+    <!-- Progress Steps -->
+    <div class="max-w-2xl mx-auto px-4 mt-6 md:mt-8">
+        <div class="flex items-center justify-center">
+            <div class="flex items-center">
+                <div class="w-8 h-8 md:w-10 md:h-10 bg-green-500 rounded-full flex items-center justify-center text-white font-bold shadow-lg shadow-green-500/30 text-sm md:text-base">
+                    <i class="fas fa-check text-xs md:text-sm"></i>
+                </div>
+                <span class="ml-1.5 md:ml-2 text-green-400 font-semibold text-xs md:text-sm">Cart</span>
+            </div>
+            <div class="w-8 md:w-16 h-1 bg-green-500 mx-1.5 md:mx-2 rounded-full"></div>
+            <div class="flex items-center">
+                <div class="w-8 h-8 md:w-10 md:h-10 bg-green-500 rounded-full flex items-center justify-center text-white font-bold shadow-lg shadow-green-500/30 text-sm md:text-base">
+                    <i class="fas fa-check text-xs md:text-sm"></i>
+                </div>
+                <span class="ml-1.5 md:ml-2 text-green-400 font-semibold text-xs md:text-sm">Checkout</span>
+            </div>
+            <div class="w-8 md:w-16 h-1 bg-gradient-to-r from-green-500 to-primary-500 mx-1.5 md:mx-2 rounded-full"></div>
+            <div class="flex items-center">
+                <div class="w-8 h-8 md:w-10 md:h-10 bg-gradient-to-r from-primary-500 to-primary-600 rounded-full flex items-center justify-center text-white font-bold shadow-lg shadow-primary-500/30 text-sm md:text-base">
+                    3
+                </div>
+                <span class="ml-1.5 md:ml-2 text-primary-400 font-semibold text-xs md:text-sm">Payment</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+    <div class="bg-white rounded-2xl md:rounded-3xl shadow-xl p-5 md:p-10 payment-card border border-gray-100 animate-fade-in">
+        <!-- Order Number -->
+        <div class="text-center mb-6 md:mb-8">
+            <div class="inline-flex items-center bg-gray-100 text-gray-600 px-3 md:px-4 py-1.5 md:py-2 rounded-full text-xs md:text-sm font-semibold mb-3 md:mb-4">
+                <i class="fas fa-receipt mr-2 text-primary-500"></i>
+                Order #{{ order.order_number }}
+            </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="bg-gray-50 rounded-xl md:rounded-2xl p-4 md:p-6 mb-6 md:mb-8 border border-gray-100">
+            <h3 class="font-display font-bold text-gray-800 mb-3 md:mb-4 flex items-center text-sm md:text-base">
+                <div class="w-8 h-8 md:w-10 md:h-10 bg-gradient-to-br from-primary-500 to-primary-600 rounded-lg md:rounded-xl flex items-center justify-center mr-2 md:mr-3">
+                    <i class="fas fa-shopping-bag text-white text-sm md:text-base"></i>
+                </div>
+                Order Summary
+            </h3>
+            <div class="space-y-2 md:space-y-3 text-gray-600 text-sm md:text-base">
+                <div class="flex justify-between items-center">
+                    <span class="flex items-center">
+                        <i class="fas fa-box text-gray-400 mr-2"></i>Items ({{ order.items|length }})
+                    </span>
+                    <span class="font-semibold text-gray-800">{{ site_settings.currency_symbol }}{{ order.subtotal }}</span>
+                </div>
+                {% if order.shipping_cost %}
+                <div class="flex justify-between items-center">
+                    <span class="flex items-center">
+                        <i class="fas fa-truck text-gray-400 mr-2"></i>Shipping
+                    </span>
+                    <span class="font-semibold text-gray-800">{{ site_settings.currency_symbol }}{{ order.shipping_cost }}</span>
+                </div>
+                {% endif %}
+                {% if order.discount %}
+                <div class="flex justify-between items-center">
+                    <span class="flex items-center text-green-600">
+                        <i class="fas fa-percent mr-2"></i>Discount
+                    </span>
+                    <span class="font-semibold text-green-600">-{{ site_settings.currency_symbol }}{{ order.discount }}</span>
+                </div>
+                {% endif %}
+                <div class="border-t border-gray-200 pt-3 md:pt-4 mt-3 md:mt-4">
+                    <div class="flex justify-between items-center">
+                        <span class="text-base md:text-lg font-bold text-gray-900">Total Amount</span>
+                        <span class="text-xl md:text-2xl font-display font-bold text-primary-600">{{ site_settings.currency_symbol }}{{ order.total }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pay Button -->
+        <button id="pay-btn" class="w-full bg-gradient-to-r from-primary-500 to-primary-600 text-white py-4 md:py-5 rounded-xl font-bold text-base md:text-xl uppercase tracking-wide hover:from-primary-600 hover:to-primary-700 transition shadow-lg hover:shadow-primary-500/50 flex items-center justify-center pulse-glow">
+            <i class="fas fa-lock mr-2 md:mr-3"></i>Pay {{ site_settings.currency_symbol }}{{ order.total }}
+        </button>
+
+        <!-- Security Info -->
+        <div class="mt-4 md:mt-6 text-center">
+            <p class="text-xs md:text-sm text-gray-500 flex items-center justify-center">
+                <i class="fas fa-shield-alt mr-2 text-green-500"></i>Secured by Razorpay
+            </p>
+        </div>
+
+        <!-- Payment Methods -->
+        <div class="mt-6 md:mt-8 pt-4 md:pt-6 border-t border-gray-100">
+            <p class="text-center text-xs md:text-sm text-gray-500 mb-3 md:mb-4">We Accept</p>
+            <div class="flex justify-center items-center gap-2 md:gap-4 flex-wrap">
+                <img src="https://img.icons8.com/color/48/visa.png" alt="Visa" class="h-8 md:h-10 opacity-60 hover:opacity-100 transition">
+                <img src="https://img.icons8.com/color/48/mastercard.png" alt="Mastercard" class="h-8 md:h-10 opacity-60 hover:opacity-100 transition">
+                <img src="https://img.icons8.com/color/48/rupay.png" alt="RuPay" class="h-8 md:h-10 opacity-60 hover:opacity-100 transition">
+                <img src="https://img.icons8.com/color/48/upi.png" alt="UPI" class="h-8 md:h-10 opacity-60 hover:opacity-100 transition">
+            </div>
+        </div>
+
+        <!-- Trust Badges -->
+        <div class="mt-6 md:mt-8 grid grid-cols-3 gap-2 md:gap-4">
+            <div class="text-center p-3 md:p-4 bg-gray-50 rounded-lg md:rounded-xl">
+                <div class="w-8 h-8 md:w-10 md:h-10 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-1.5 md:mb-2">
+                    <i class="fas fa-shield-alt text-green-600 text-sm md:text-base"></i>
+                </div>
+                <p class="text-[10px] md:text-xs text-gray-600">Secure Payment</p>
+            </div>
+            <div class="text-center p-3 md:p-4 bg-gray-50 rounded-lg md:rounded-xl">
+                <div class="w-8 h-8 md:w-10 md:h-10 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-1.5 md:mb-2">
+                    <i class="fas fa-undo text-blue-600 text-sm md:text-base"></i>
+                </div>
+                <p class="text-[10px] md:text-xs text-gray-600">Easy Refunds</p>
+            </div>
+            <div class="text-center p-3 md:p-4 bg-gray-50 rounded-lg md:rounded-xl">
+                <div class="w-8 h-8 md:w-10 md:h-10 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-1.5 md:mb-2">
+                    <i class="fas fa-headset text-purple-600 text-sm md:text-base"></i>
+                </div>
+                <p class="text-[10px] md:text-xs text-gray-600">24/7 Support</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+var options = {
+    "key": "{{ razorpay_key }}",
+    "amount": "{{ (order.total * 100)|int }}",
+    "currency": "INR",
+    "name": "{{ site_settings.site_name }}",
+    "description": "Order #{{ order.order_number }}",
+    "order_id": "{{ razorpay_order.id }}",
+    "handler": function (response){
+        // Verify payment
+        fetch('{{ url_for("payment.verify_payment") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                window.location.href = data.redirect_url;
+            } else {
+                alert('Payment verification failed: ' + data.message);
+                window.location.href = '{{ url_for("payment.order_failed", order_number=order.order_number) }}';
+            }
+        })
+        .catch(err => {
+            console.error('Error:', err);
+            alert('An error occurred. Please contact support.');
+        });
+    },
+    "prefill": {
+        "name": "{{ current_user.full_name }}",
+        "email": "{{ current_user.email }}",
+        "contact": "{{ current_user.phone or '' }}"
+    },
+    "theme": {
+        "color": "#dc2626"
+    },
+    "modal": {
+        "ondismiss": function(){
+            window.location.href = '{{ url_for("payment.order_failed", order_number=order.order_number) }}';
+        }
+    }
+};
+
+var rzp = new Razorpay(options);
+
+document.getElementById('pay-btn').onclick = function(e){
+    rzp.open();
+    e.preventDefault();
+}
+</script>
+{% endblock %}

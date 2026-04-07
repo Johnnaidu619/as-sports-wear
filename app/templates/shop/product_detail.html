@@ -1,0 +1,1023 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} - {{ site_settings.site_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .product-card {
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .product-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+
+    .image-thumbnail {
+        transition: all 0.3s ease;
+    }
+    .image-thumbnail:hover {
+        transform: scale(1.05);
+    }
+    .image-thumbnail.active {
+        border-color: #dc2626;
+        box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.3);
+    }
+
+    .size-option:checked + span {
+        background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+        color: white;
+        border-color: #dc2626;
+    }
+
+    .color-option:checked + span {
+        background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+        color: white;
+        border-color: #dc2626;
+    }
+
+    .qty-btn {
+        transition: all 0.2s ease;
+    }
+    .qty-btn:hover {
+        background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+        color: white;
+        border-color: #dc2626;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+        animation: fadeIn 0.4s ease forwards;
+    }
+
+    /* Tab Styles */
+    .tab-btn.active {
+        color: #dc2626;
+        border-bottom-color: #dc2626;
+        background: linear-gradient(to bottom, transparent, rgba(220, 38, 38, 0.05));
+    }
+    .tab-content {
+        animation: fadeIn 0.3s ease;
+    }
+
+    /* Lightbox Styles */
+    .lightbox {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: rgba(0, 0, 0, 0.95);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    .lightbox.active {
+        display: flex;
+        opacity: 1;
+    }
+    .lightbox-image {
+        max-width: 90vw;
+        max-height: 85vh;
+        object-fit: contain;
+        border-radius: 8px;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+        transition: transform 0.3s ease;
+    }
+    .lightbox-close {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        width: 50px;
+        height: 50px;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        color: white;
+        font-size: 24px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        z-index: 10;
+    }
+    .lightbox-close:hover {
+        background: rgba(220, 38, 38, 0.8);
+        border-color: #dc2626;
+        transform: rotate(90deg);
+    }
+    .lightbox-nav {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 60px;
+        height: 60px;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        color: white;
+        font-size: 24px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        z-index: 10;
+    }
+    .lightbox-nav:hover {
+        background: rgba(220, 38, 38, 0.8);
+        border-color: #dc2626;
+        transform: translateY(-50%) scale(1.1);
+    }
+    .lightbox-nav.prev {
+        left: 20px;
+    }
+    .lightbox-nav.next {
+        right: 20px;
+    }
+    .lightbox-counter {
+        position: absolute;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        padding: 10px 24px;
+        border-radius: 30px;
+        color: white;
+        font-weight: 600;
+        font-size: 14px;
+    }
+    .lightbox-thumbnails {
+        position: absolute;
+        bottom: 80px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 10px;
+        padding: 10px;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(10px);
+        border-radius: 16px;
+    }
+    .lightbox-thumb {
+        width: 60px;
+        height: 60px;
+        border-radius: 8px;
+        overflow: hidden;
+        cursor: pointer;
+        border: 2px solid transparent;
+        opacity: 0.6;
+        transition: all 0.3s ease;
+    }
+    .lightbox-thumb:hover {
+        opacity: 1;
+    }
+    .lightbox-thumb.active {
+        border-color: #dc2626;
+        opacity: 1;
+    }
+    .lightbox-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    @media (max-width: 768px) {
+        .lightbox-nav {
+            width: 45px;
+            height: 45px;
+            font-size: 18px;
+        }
+        .lightbox-nav.prev {
+            left: 10px;
+        }
+        .lightbox-nav.next {
+            right: 10px;
+        }
+        .lightbox-close {
+            top: 15px;
+            right: 15px;
+            width: 40px;
+            height: 40px;
+            font-size: 20px;
+        }
+        .lightbox-thumbnails {
+            display: none;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="bg-gray-50 min-h-screen">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
+        <!-- Breadcrumb -->
+        <nav class="mb-4 md:mb-8">
+            <div class="flex items-center space-x-1.5 md:space-x-2 text-xs md:text-sm bg-white rounded-full px-4 md:px-6 py-2.5 md:py-3 shadow-sm inline-flex flex-wrap">
+                <a href="{{ url_for('main.index') }}" class="text-gray-500 hover:text-primary-600 transition flex items-center">
+                    <i class="fas fa-home mr-1"></i><span class="hidden sm:inline">Home</span>
+                </a>
+                <i class="fas fa-chevron-right text-gray-300 text-xs"></i>
+                <a href="{{ url_for('shop.index') }}" class="text-gray-500 hover:text-primary-600 transition">Shop</a>
+                {% if product.category %}
+                <i class="fas fa-chevron-right text-gray-300 text-xs"></i>
+                <a href="{{ url_for('shop.category', slug=product.category.slug) }}" class="text-gray-500 hover:text-primary-600 transition">{{ product.category.name }}</a>
+                {% endif %}
+                <i class="fas fa-chevron-right text-gray-300 text-xs"></i>
+                <span class="text-gray-800 font-medium truncate max-w-[120px] sm:max-w-none">{{ product.name|truncate(30) }}</span>
+            </div>
+        </nav>
+
+        <div class="grid lg:grid-cols-2 gap-6 md:gap-12">
+            <!-- Product Images -->
+            <div class="animate-fade-in">
+                <div class="bg-white rounded-2xl md:rounded-3xl shadow-xl overflow-hidden mb-3 md:mb-4">
+                    <div class="aspect-square bg-gray-100 relative cursor-pointer" onclick="openLightbox(0)">
+                        <img id="main-image" src="{{ product.primary_image }}" alt="{{ product.name }}" class="w-full h-full object-cover transition-all duration-300">
+                        {% if product.discount_percent > 0 %}
+                        <span class="absolute top-3 left-3 md:top-4 md:left-4 bg-gradient-to-r from-primary-500 to-primary-600 text-white text-xs md:text-sm px-3 md:px-4 py-1.5 md:py-2 rounded-full font-bold shadow-lg">
+                            <i class="fas fa-bolt mr-1"></i>{{ product.discount_percent }}% OFF
+                        </span>
+                        {% endif %}
+                        <!-- Zoom hint -->
+                        <div class="absolute bottom-3 right-3 md:bottom-4 md:right-4 bg-black/50 backdrop-blur-sm text-white px-2.5 md:px-3 py-1.5 md:py-2 rounded-full text-xs md:text-sm font-medium hidden sm:flex opacity-0 hover:opacity-100 transition-opacity pointer-events-none">
+                            <i class="fas fa-search-plus mr-1"></i>Click to zoom
+                        </div>
+                    </div>
+                </div>
+                {% if product.images|length > 1 %}
+                <div class="grid grid-cols-5 gap-2 md:gap-3">
+                    {% for image in product.images %}
+                    <button onclick="changeImage('{{ image.url }}', this, {{ loop.index0 }})" class="image-thumbnail aspect-square bg-white rounded-lg md:rounded-xl overflow-hidden border-2 border-gray-200 hover:border-primary-500 transition shadow-md {% if loop.first %}active{% endif %}">
+                        <img src="{{ image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover">
+                    </button>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Product Info -->
+            <div class="animate-fade-in" style="animation-delay: 0.1s;">
+                <div class="bg-white rounded-2xl md:rounded-3xl shadow-xl p-5 md:p-8">
+                    {% if product.discount_percent > 0 %}
+                    <div class="inline-flex items-center bg-primary-500/10 text-primary-600 px-3 md:px-4 py-1.5 md:py-2 rounded-full text-xs md:text-sm font-semibold mb-3 md:mb-4">
+                        <i class="fas fa-fire mr-1.5 md:mr-2"></i>{{ product.discount_percent }}% OFF - Limited Time!
+                    </div>
+                    {% endif %}
+
+                    <h1 class="text-2xl md:text-3xl lg:text-4xl font-display font-bold text-gray-900 mb-3 md:mb-4">{{ product.name }}</h1>
+
+                    {% if product.category %}
+                    <div class="mb-3 md:mb-4">
+                        <a href="{{ url_for('shop.category', slug=product.category.slug) }}" class="inline-flex items-center text-gray-500 hover:text-primary-600 transition text-sm md:text-base">
+                            <i class="fas fa-tag mr-1.5 md:mr-2 text-primary-500"></i>
+                            <span>{{ product.category.name }}</span>
+                        </a>
+                    </div>
+                    {% endif %}
+
+                    <div class="flex flex-wrap items-end gap-2 md:gap-4 mb-4 md:mb-6 pb-4 md:pb-6 border-b border-gray-100">
+                        <span class="text-3xl md:text-4xl font-display font-bold text-primary-600">{{ site_settings.currency_symbol }}{{ product.price }}</span>
+                        {% if product.compare_price %}
+                        <span class="text-lg md:text-xl text-gray-400 line-through">{{ site_settings.currency_symbol }}{{ product.compare_price }}</span>
+                        <span class="bg-green-100 text-green-600 text-xs md:text-sm px-2 md:px-3 py-0.5 md:py-1 rounded-full font-semibold">
+                            Save {{ site_settings.currency_symbol }}{{ product.compare_price - product.price }}
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    {% if product.short_description %}
+                    <p class="text-gray-600 mb-4 md:mb-6 text-sm md:text-lg leading-relaxed">{{ product.short_description }}</p>
+                    {% endif %}
+
+                    <!-- Stock Status -->
+                    <div class="mb-4 md:mb-6">
+                        {% if product.in_stock %}
+                        <div class="inline-flex items-center bg-green-500/10 text-green-600 px-3 md:px-4 py-1.5 md:py-2 rounded-full font-semibold text-sm md:text-base">
+                            <i class="fas fa-check-circle mr-1.5 md:mr-2"></i>In Stock ({{ product.stock }} available)
+                        </div>
+                        {% else %}
+                        <div class="inline-flex items-center bg-red-500/10 text-red-600 px-3 md:px-4 py-1.5 md:py-2 rounded-full font-semibold text-sm md:text-base">
+                            <i class="fas fa-times-circle mr-1.5 md:mr-2"></i>Out of Stock
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    {% if site_settings.orders_paused %}
+                    <!-- Orders Paused Message -->
+                    <div class="bg-red-50 border-2 border-red-200 rounded-xl p-4 md:p-6">
+                        <div class="flex items-center mb-3">
+                            <div class="w-10 h-10 md:w-12 md:h-12 bg-red-100 rounded-full flex items-center justify-center mr-3">
+                                <i class="fas fa-pause-circle text-red-500 text-lg md:text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-red-700 text-sm md:text-base">Currently Unavailable</h3>
+                                <p class="text-red-600 text-xs md:text-sm">Orders are temporarily paused</p>
+                            </div>
+                        </div>
+                        <p class="text-red-600 text-sm">{{ site_settings.orders_paused_message or 'We are currently not accepting orders. Please check back later.' }}</p>
+                    </div>
+                    {% elif product.in_stock %}
+                    <form action="{{ url_for('cart.add_to_cart') }}" method="POST" enctype="multipart/form-data" class="space-y-4 md:space-y-6">
+                        <input type="hidden" name="product_id" value="{{ product.id }}">
+
+                        {% if product.sizes %}
+                        <div>
+                            <label class="block text-gray-800 font-semibold mb-2 md:mb-3 flex items-center text-sm md:text-base">
+                                <i class="fas fa-ruler text-primary-500 mr-1.5 md:mr-2"></i>Select Size
+                            </label>
+                            <div class="flex flex-wrap gap-2 md:gap-3">
+                                {% for size in product.sizes %}
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="size" value="{{ size }}" class="hidden size-option peer" {% if loop.first %}checked{% endif %}>
+                                    <span class="inline-flex items-center justify-center min-w-[44px] md:min-w-[56px] h-10 md:h-12 px-3 md:px-4 border-2 border-gray-200 rounded-lg md:rounded-xl font-semibold text-gray-700 hover:border-primary-500 transition peer-checked:bg-primary-500 peer-checked:text-white peer-checked:border-primary-500 text-sm md:text-base">{{ size }}</span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if product.colors %}
+                        <div>
+                            <label class="block text-gray-800 font-semibold mb-2 md:mb-3 flex items-center text-sm md:text-base">
+                                <i class="fas fa-palette text-primary-500 mr-1.5 md:mr-2"></i>Select Color
+                            </label>
+                            <div class="flex flex-wrap gap-2 md:gap-3">
+                                {% for color in product.colors %}
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="color" value="{{ color }}" class="hidden color-option peer" {% if loop.first %}checked{% endif %}>
+                                    <span class="inline-flex items-center justify-center px-4 md:px-5 h-10 md:h-12 border-2 border-gray-200 rounded-lg md:rounded-xl font-semibold text-gray-700 hover:border-primary-500 transition peer-checked:bg-primary-500 peer-checked:text-white peer-checked:border-primary-500 text-sm md:text-base">{{ color }}</span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div>
+                            <label class="block text-gray-800 font-semibold mb-2 md:mb-3 flex items-center text-sm md:text-base">
+                                <i class="fas fa-sort-numeric-up text-primary-500 mr-1.5 md:mr-2"></i>Quantity
+                            </label>
+                            <div class="inline-flex items-center bg-gray-50 rounded-lg md:rounded-xl p-0.5 md:p-1 border border-gray-200">
+                                <button type="button" onclick="updateQty(-1)" class="qty-btn w-10 h-10 md:w-12 md:h-12 rounded-md md:rounded-lg border border-gray-200 bg-white flex items-center justify-center font-bold text-gray-700 transition">
+                                    <i class="fas fa-minus text-sm md:text-base"></i>
+                                </button>
+                                <input type="number" name="quantity" id="quantity" value="1" min="1" max="{{ product.stock }}" class="w-14 md:w-20 text-center bg-transparent font-bold text-base md:text-lg text-gray-800 focus:outline-none">
+                                <button type="button" onclick="updateQty(1)" class="qty-btn w-10 h-10 md:w-12 md:h-12 rounded-md md:rounded-lg border border-gray-200 bg-white flex items-center justify-center font-bold text-gray-700 transition">
+                                    <i class="fas fa-plus text-sm md:text-base"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        {% if product.custom_fields %}
+                        <div id="custom-fields-container">
+                            <!-- Fallback static fields (will be replaced by JavaScript) -->
+                            <div class="bg-gray-50 rounded-xl md:rounded-2xl p-4 md:p-6 border border-gray-100 mb-4">
+                                <h4 class="font-semibold text-gray-800 mb-3 md:mb-4 flex items-center text-sm md:text-base">
+                                    <i class="fas fa-magic text-primary-500 mr-1.5 md:mr-2"></i>Customization Options
+                                </h4>
+                                {% for field in product.custom_fields %}
+                                <div class="mb-3 md:mb-4 last:mb-0">
+                                    <label class="block text-gray-700 font-medium mb-1.5 md:mb-2 text-sm md:text-base">
+                                        {{ field.name }}
+                                        {% if field.is_required %}<span class="text-red-500">*</span>{% endif %}
+                                    </label>
+                                    {% if field.field_type == 'text' %}
+                                    <input type="text" name="custom_field_0_{{ loop.index0 }}"
+                                           placeholder="{{ field.placeholder or '' }}"
+                                           {% if field.is_required %}required{% endif %}
+                                           class="w-full bg-white border-2 border-gray-200 rounded-lg md:rounded-xl px-3 md:px-4 py-2.5 md:py-3 focus:outline-none focus:border-primary-500 transition text-sm md:text-base">
+                                    {% elif field.field_type == 'textarea' %}
+                                    <textarea name="custom_field_0_{{ loop.index0 }}"
+                                              placeholder="{{ field.placeholder or '' }}"
+                                              {% if field.is_required %}required{% endif %}
+                                              rows="3"
+                                              class="w-full bg-white border-2 border-gray-200 rounded-lg md:rounded-xl px-3 md:px-4 py-2.5 md:py-3 focus:outline-none focus:border-primary-500 transition resize-none text-sm md:text-base"></textarea>
+                                    {% elif field.field_type == 'image' %}
+                                    <input type="file" name="custom_field_0_{{ loop.index0 }}"
+                                           accept="image/*"
+                                           {% if field.is_required %}required{% endif %}
+                                           class="w-full bg-white border-2 border-gray-200 rounded-lg md:rounded-xl px-3 md:px-4 py-2.5 md:py-3 file:mr-3 md:file:mr-4 file:py-1.5 md:file:py-2 file:px-3 md:file:px-4 file:rounded-full file:border-0 file:text-xs md:file:text-sm file:font-semibold file:bg-primary-50 file:text-primary-600 hover:file:bg-primary-100 text-sm md:text-base">
+                                    <p class="text-xs md:text-sm text-gray-500 mt-1">{{ field.placeholder or 'Upload an image' }}</p>
+                                    {% endif %}
+                                    <input type="hidden" name="custom_field_name_0_{{ loop.index0 }}" value="{{ field.name }}">
+                                    <input type="hidden" name="custom_field_type_0_{{ loop.index0 }}" value="{{ field.field_type }}">
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <input type="hidden" name="custom_fields_qty" value="1">
+                        </div>
+                        <input type="hidden" id="custom-fields-count" name="custom_fields_count" value="{{ product.custom_fields|length }}">
+                        <script>
+                        // Store custom field definitions for dynamic generation
+                        const customFieldDefs = [
+                            {% for field in product.custom_fields %}
+                            {
+                                name: "{{ field.name }}",
+                                fieldType: "{{ field.field_type }}",
+                                placeholder: "{{ field.placeholder or '' }}",
+                                isRequired: {{ 'true' if field.is_required else 'false' }},
+                                maxLength: {{ field.max_length or 'null' }}
+                            }{% if not loop.last %},{% endif %}
+                            {% endfor %}
+                        ];
+                        </script>
+                        {% endif %}
+
+                        <button type="submit" class="w-full bg-gradient-to-r from-primary-500 to-primary-600 text-white py-3 md:py-4 rounded-xl font-bold text-base md:text-lg uppercase tracking-wide hover:from-primary-600 hover:to-primary-700 transition shadow-lg hover:shadow-primary-500/50 flex items-center justify-center">
+                            <i class="fas fa-cart-plus mr-2 md:mr-3 text-lg md:text-xl"></i>Add to Cart
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs Section - Full Width -->
+        <div class="bg-white rounded-2xl md:rounded-3xl shadow-xl mt-6 md:mt-8 animate-fade-in overflow-hidden">
+            <!-- Tab Navigation -->
+            <div class="flex border-b border-gray-200">
+                <button onclick="switchTab('description')" id="tab-description" class="tab-btn flex-1 sm:flex-none px-4 sm:px-6 md:px-8 py-3 md:py-4 font-semibold text-gray-600 hover:text-primary-600 border-b-2 border-transparent transition-all flex items-center justify-center gap-1.5 md:gap-2 active text-sm md:text-base">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Description</span>
+                </button>
+                <button onclick="switchTab('reviews')" id="tab-reviews" class="tab-btn flex-1 sm:flex-none px-4 sm:px-6 md:px-8 py-3 md:py-4 font-semibold text-gray-600 hover:text-primary-600 border-b-2 border-transparent transition-all flex items-center justify-center gap-1.5 md:gap-2 text-sm md:text-base">
+                    <i class="fas fa-star"></i>
+                    <span>Reviews</span>
+                    {% if rating_stats.total > 0 %}
+                    <span class="bg-primary-100 text-primary-600 text-xs px-1.5 md:px-2 py-0.5 rounded-full">{{ rating_stats.total }}</span>
+                    {% endif %}
+                </button>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="p-4 sm:p-6 md:p-8">
+                <!-- Description Tab -->
+                <div id="content-description" class="tab-content">
+                    {% if product.description %}
+                    <div class="text-gray-600 prose max-w-none leading-relaxed text-sm md:text-base">
+                        {{ product.description|safe }}
+                    </div>
+                    {% else %}
+                    <p class="text-gray-500 text-center py-6 md:py-8 text-sm md:text-base">No description available for this product.</p>
+                    {% endif %}
+
+                    <!-- SKU & Tags -->
+                    {% if product.sku or product.tags %}
+                    <div class="mt-6 md:mt-8 pt-4 md:pt-6 border-t border-gray-100">
+                        <div class="flex flex-wrap gap-3 md:gap-4 text-xs md:text-sm">
+                            {% if product.sku %}
+                            <div class="flex items-center text-gray-500">
+                                <span class="font-semibold text-gray-700 mr-1.5 md:mr-2">SKU:</span>
+                                <span class="bg-gray-100 px-2 md:px-3 py-0.5 md:py-1 rounded-full">{{ product.sku }}</span>
+                            </div>
+                            {% endif %}
+                            {% if product.tags %}
+                            <div class="flex items-center flex-wrap gap-1.5 md:gap-2">
+                                <span class="font-semibold text-gray-700 mr-1.5 md:mr-2">Tags:</span>
+                                {% for tag in product.tags %}
+                                <a href="{{ url_for('main.search', q=tag) }}" class="bg-primary-50 text-primary-600 px-2 md:px-3 py-0.5 md:py-1 rounded-full hover:bg-primary-100 transition">{{ tag }}</a>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Reviews Tab -->
+                <div id="content-reviews" class="tab-content hidden">
+                    <!-- Rating Summary -->
+                    <div class="bg-gray-50 rounded-xl md:rounded-2xl p-4 md:p-6 mb-6 md:mb-8">
+                        <div class="grid md:grid-cols-2 gap-6 md:gap-8">
+                            <!-- Overall Rating -->
+                            <div class="text-center md:text-left">
+                                <div class="flex items-center justify-center md:justify-start gap-3 md:gap-4">
+                                    <span class="text-4xl md:text-5xl font-display font-bold text-gray-900">{{ rating_stats.average }}</span>
+                                    <div>
+                                        <div class="flex items-center">
+                                            {% for i in range(5) %}
+                                                {% if i < rating_stats.average|round %}
+                                                <i class="fas fa-star text-yellow-400 text-lg md:text-xl"></i>
+                                                {% else %}
+                                                <i class="fas fa-star text-gray-300 text-lg md:text-xl"></i>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </div>
+                                        <p class="text-gray-500 text-xs md:text-sm mt-1">Based on {{ rating_stats.total }} review{{ 's' if rating_stats.total != 1 else '' }}</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Rating Breakdown -->
+                            <div class="space-y-1.5 md:space-y-2">
+                                {% for star in [5, 4, 3, 2, 1] %}
+                                <div class="flex items-center gap-2 md:gap-3">
+                                    <span class="text-xs md:text-sm text-gray-600 w-10 md:w-12">{{ star }} star</span>
+                                    <div class="flex-1 h-1.5 md:h-2 bg-gray-200 rounded-full overflow-hidden">
+                                        {% set percentage = (rating_stats.breakdown[star] / rating_stats.total * 100) if rating_stats.total > 0 else 0 %}
+                                        <div class="h-full bg-yellow-400 rounded-full" style="width: {{ percentage }}%"></div>
+                                    </div>
+                                    <span class="text-xs md:text-sm text-gray-500 w-6 md:w-8">{{ rating_stats.breakdown[star] }}</span>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Write Review Section -->
+                    {% if current_user.is_authenticated %}
+                        {% if can_review %}
+                        <div class="bg-gradient-to-r from-primary-50 to-primary-100 rounded-xl md:rounded-2xl p-4 md:p-6 mb-6 md:mb-8 border border-primary-200">
+                            <h4 class="font-display font-bold text-gray-900 text-base md:text-lg mb-3 md:mb-4 flex items-center">
+                                <i class="fas fa-pen text-primary-500 mr-1.5 md:mr-2"></i>Write a Review
+                            </h4>
+                            <form action="{{ url_for('shop.submit_review', slug=product.slug) }}" method="POST" class="space-y-3 md:space-y-4">
+                                <!-- Star Rating -->
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-1.5 md:mb-2 text-sm md:text-base">Your Rating <span class="text-red-500">*</span></label>
+                                    <div class="flex items-center gap-0.5 md:gap-1" id="star-rating">
+                                        {% for i in range(1, 6) %}
+                                        <input type="radio" name="rating" value="{{ i }}" id="star-{{ i }}" class="hidden" required>
+                                        <label for="star-{{ i }}" class="cursor-pointer text-2xl md:text-3xl text-gray-300 hover:text-yellow-400 transition star-label" data-value="{{ i }}">
+                                            <i class="fas fa-star"></i>
+                                        </label>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+
+                                <!-- Review Title -->
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-1.5 md:mb-2 text-sm md:text-base">Review Title</label>
+                                    <input type="text" name="title" placeholder="Summarize your experience" class="w-full border-2 border-gray-200 rounded-lg md:rounded-xl px-3 md:px-4 py-2.5 md:py-3 focus:outline-none focus:border-primary-500 transition text-sm md:text-base">
+                                </div>
+
+                                <!-- Review Comment -->
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-1.5 md:mb-2 text-sm md:text-base">Your Review <span class="text-red-500">*</span></label>
+                                    <textarea name="comment" rows="4" placeholder="Share your experience with this product..." required class="w-full border-2 border-gray-200 rounded-lg md:rounded-xl px-3 md:px-4 py-2.5 md:py-3 focus:outline-none focus:border-primary-500 transition resize-none text-sm md:text-base"></textarea>
+                                </div>
+
+                                <button type="submit" class="bg-gradient-to-r from-primary-500 to-primary-600 text-white px-5 md:px-6 py-2.5 md:py-3 rounded-xl font-bold hover:from-primary-600 hover:to-primary-700 transition shadow-lg text-sm md:text-base">
+                                    <i class="fas fa-paper-plane mr-1.5 md:mr-2"></i>Submit Review
+                                </button>
+                            </form>
+                        </div>
+                        {% elif user_review %}
+                        <div class="bg-green-50 rounded-xl md:rounded-2xl p-4 md:p-6 mb-6 md:mb-8 border border-green-200">
+                            <div class="flex items-center text-green-700">
+                                <i class="fas fa-check-circle text-xl md:text-2xl mr-2 md:mr-3"></i>
+                                <div>
+                                    <p class="font-semibold text-sm md:text-base">You've already reviewed this product</p>
+                                    <p class="text-xs md:text-sm text-green-600">Thank you for sharing your feedback!</p>
+                                </div>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="bg-yellow-50 rounded-xl md:rounded-2xl p-4 md:p-6 mb-6 md:mb-8 border border-yellow-200">
+                            <div class="flex items-center text-yellow-700">
+                                <i class="fas fa-info-circle text-xl md:text-2xl mr-2 md:mr-3"></i>
+                                <div>
+                                    <p class="font-semibold text-sm md:text-base">{{ review_message }}</p>
+                                    <p class="text-xs md:text-sm text-yellow-600">Purchase this product and receive it to leave a review.</p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% else %}
+                    <div class="bg-gray-50 rounded-xl md:rounded-2xl p-4 md:p-6 mb-6 md:mb-8 border border-gray-200">
+                        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 md:gap-4">
+                            <div class="flex items-center text-gray-600">
+                                <i class="fas fa-user-lock text-xl md:text-2xl mr-2 md:mr-3 text-gray-400"></i>
+                                <div>
+                                    <p class="font-semibold text-sm md:text-base">Want to share your experience?</p>
+                                    <p class="text-xs md:text-sm text-gray-500">Log in to write a review</p>
+                                </div>
+                            </div>
+                            <a href="{{ url_for('auth.login') }}" class="bg-primary-500 text-white px-4 md:px-5 py-2 md:py-2.5 rounded-xl font-semibold hover:bg-primary-600 transition text-sm md:text-base">
+                                <i class="fas fa-sign-in-alt mr-1.5 md:mr-2"></i>Login
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Reviews List -->
+                    <div class="space-y-4 md:space-y-6">
+                        {% for review in reviews %}
+                        <div class="border-b border-gray-100 pb-4 md:pb-6 last:border-0 last:pb-0">
+                            <div class="flex items-start justify-between mb-2 md:mb-3">
+                                <div class="flex items-center gap-2 md:gap-3">
+                                    <div class="w-8 h-8 md:w-10 md:h-10 bg-gradient-to-br from-primary-400 to-primary-600 rounded-full flex items-center justify-center text-white font-bold text-sm md:text-base">
+                                        {{ review.user.first_name[0] if review.user.first_name else review.user.email[0]|upper }}
+                                    </div>
+                                    <div>
+                                        <p class="font-semibold text-gray-800 text-sm md:text-base">{{ review.user.full_name }}</p>
+                                        <div class="flex items-center gap-1.5 md:gap-2">
+                                            <div class="flex">
+                                                {% for i in range(5) %}
+                                                    {% if i < review.rating %}
+                                                    <i class="fas fa-star text-yellow-400 text-xs md:text-sm"></i>
+                                                    {% else %}
+                                                    <i class="fas fa-star text-gray-300 text-xs md:text-sm"></i>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            </div>
+                                            {% if review.is_verified_purchase %}
+                                            <span class="text-[10px] md:text-xs bg-green-100 text-green-600 px-1.5 md:px-2 py-0.5 rounded-full">
+                                                <i class="fas fa-check-circle mr-0.5 md:mr-1"></i>Verified
+                                            </span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-xs md:text-sm text-gray-400">{{ review.created_at.strftime('%b %d, %Y') }}</span>
+                                    {% if current_user.is_authenticated and current_user.is_admin %}
+                                    <form action="{{ url_for('admin.review_delete', review_id=review.id) }}" method="POST" class="inline-block ml-1.5 md:ml-2" onsubmit="return confirm('Delete this review?')">
+                                        <input type="hidden" name="next" value="{{ request.url }}">
+                                        <button type="submit" class="text-red-400 hover:text-red-600 transition" title="Delete Review">
+                                            <i class="fas fa-trash text-xs md:text-sm"></i>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% if review.title %}
+                            <h5 class="font-semibold text-gray-800 mb-1.5 md:mb-2 text-sm md:text-base">{{ review.title }}</h5>
+                            {% endif %}
+                            <p class="text-gray-600 leading-relaxed text-sm md:text-base">{{ review.comment }}</p>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-8 md:py-12">
+                            <div class="w-14 h-14 md:w-16 md:h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3 md:mb-4">
+                                <i class="fas fa-comment-slash text-2xl md:text-3xl text-gray-400"></i>
+                            </div>
+                            <p class="text-gray-500 font-medium text-sm md:text-base">No reviews yet</p>
+                            <p class="text-gray-400 text-xs md:text-sm mt-1">Be the first to review this product!</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Products -->
+        {% if related_products.count() > 0 %}
+        <div class="mt-12 md:mt-20">
+            <div class="text-center mb-6 md:mb-10">
+                <span class="inline-block bg-primary-100 text-primary-600 px-3 md:px-4 py-1.5 md:py-2 rounded-full text-xs md:text-sm font-semibold uppercase tracking-wide mb-3 md:mb-4">
+                    <i class="fas fa-heart mr-1.5 md:mr-2"></i>You May Also Like
+                </span>
+                <h2 class="text-2xl md:text-3xl lg:text-4xl font-display font-bold text-gray-900">RELATED PRODUCTS</h2>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-6">
+                {% for product in related_products %}
+                <div class="bg-white rounded-xl md:rounded-2xl overflow-hidden product-card shadow-lg border border-gray-100 hover:border-primary-500/50 group">
+                    <a href="{{ url_for('shop.product_detail', slug=product.slug) }}">
+                        <div class="aspect-square bg-gray-100 overflow-hidden relative">
+                            <img src="{{ product.primary_image }}" alt="{{ product.name }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity hidden sm:block"></div>
+                        </div>
+                    </a>
+                    <div class="p-3 md:p-5">
+                        <a href="{{ url_for('shop.product_detail', slug=product.slug) }}" class="font-semibold text-gray-800 hover:text-primary-600 transition line-clamp-2 text-sm md:text-base">{{ product.name }}</a>
+                        <div class="mt-2 md:mt-3">
+                            <span class="text-base md:text-xl font-bold text-primary-600">{{ site_settings.currency_symbol }}{{ product.price }}</span>
+                            {% if product.compare_price %}
+                            <span class="text-xs md:text-sm text-gray-400 line-through ml-1 md:ml-2">{{ site_settings.currency_symbol }}{{ product.compare_price }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Fullscreen Image Lightbox -->
+<div id="lightbox" class="lightbox">
+    <button class="lightbox-close" onclick="closeLightbox()">
+        <i class="fas fa-times"></i>
+    </button>
+
+    {% if product.images|length > 1 %}
+    <button class="lightbox-nav prev" onclick="navigateLightbox(-1)">
+        <i class="fas fa-chevron-left"></i>
+    </button>
+    <button class="lightbox-nav next" onclick="navigateLightbox(1)">
+        <i class="fas fa-chevron-right"></i>
+    </button>
+    {% endif %}
+
+    <img id="lightbox-image" src="" alt="{{ product.name }}" class="lightbox-image">
+
+    {% if product.images|length > 1 %}
+    <div class="lightbox-thumbnails">
+        {% for image in product.images %}
+        <div class="lightbox-thumb {% if loop.first %}active{% endif %}" onclick="goToImage({{ loop.index0 }})">
+            <img src="{{ image.url }}" alt="">
+        </div>
+        {% endfor %}
+    </div>
+    <div class="lightbox-counter">
+        <span id="lightbox-current">1</span> / {{ product.images|length }}
+    </div>
+    {% endif %}
+</div>
+
+<script>
+// Image data
+const productImages = [
+    {% for image in product.images %}
+    "{{ image.url }}"{% if not loop.last %},{% endif %}
+    {% endfor %}
+];
+let currentImageIndex = 0;
+
+function updateQty(delta) {
+    const input = document.getElementById('quantity');
+    let val = parseInt(input.value) + delta;
+    val = Math.max(1, Math.min({{ product.stock }}, val));
+    input.value = val;
+    // Update custom fields when quantity changes
+    if (typeof customFieldDefs !== 'undefined') {
+        generateCustomFields(val);
+    }
+}
+
+// Generate custom fields based on quantity
+function generateCustomFields(quantity) {
+    const container = document.getElementById('custom-fields-container');
+    if (!container || typeof customFieldDefs === 'undefined') return;
+
+    // Store existing values before regenerating
+    const existingValues = {};
+    container.querySelectorAll('input[type="text"], textarea').forEach(input => {
+        if (input.value) {
+            existingValues[input.name] = input.value;
+        }
+    });
+
+    let html = '';
+
+    for (let q = 0; q < quantity; q++) {
+        // For multiple quantity: only first item (q=0) has required fields
+        // For single quantity: all required fields are required
+        const isFirstItem = q === 0;
+
+        html += `<div class="bg-gray-50 rounded-xl md:rounded-2xl p-4 md:p-6 border border-gray-100 mb-4">
+            <h4 class="font-semibold text-gray-800 mb-3 md:mb-4 flex items-center text-sm md:text-base">
+                <i class="fas fa-magic text-primary-500 mr-1.5 md:mr-2"></i>
+                ${quantity > 1 ? `Item ${q + 1} - Customization${isFirstItem ? ' <span class="text-red-500 text-xs ml-2">(Required)</span>' : ' <span class="text-gray-400 text-xs ml-2">(Optional)</span>'}` : 'Customization Options'}
+            </h4>`;
+
+        customFieldDefs.forEach((field, i) => {
+            const fieldName = `custom_field_${q}_${i}`;
+            // Only add required attribute for first item's required fields
+            const requiredAttr = (field.isRequired && isFirstItem) ? 'required' : '';
+            const requiredSpan = field.isRequired ? '<span class="text-red-500">*</span>' : '';
+
+            html += `<div class="mb-3 md:mb-4 last:mb-0">
+                <label class="block text-gray-700 font-medium mb-1.5 md:mb-2 text-sm md:text-base">
+                    ${field.name} ${isFirstItem ? requiredSpan : ''}
+                </label>`;
+
+            if (field.fieldType === 'text') {
+                const existingVal = existingValues[fieldName] || '';
+                html += `<input type="text" name="${fieldName}"
+                    placeholder="${field.placeholder}"
+                    value="${existingVal}"
+                    ${requiredAttr}
+                    class="w-full bg-white border-2 border-gray-200 rounded-lg md:rounded-xl px-3 md:px-4 py-2.5 md:py-3 focus:outline-none focus:border-primary-500 transition text-sm md:text-base">`;
+            } else if (field.fieldType === 'textarea') {
+                const existingVal = existingValues[fieldName] || '';
+                html += `<textarea name="${fieldName}"
+                    placeholder="${field.placeholder}"
+                    ${requiredAttr}
+                    rows="3"
+                    class="w-full bg-white border-2 border-gray-200 rounded-lg md:rounded-xl px-3 md:px-4 py-2.5 md:py-3 focus:outline-none focus:border-primary-500 transition resize-none text-sm md:text-base">${existingVal}</textarea>`;
+            } else if (field.fieldType === 'image') {
+                html += `<input type="file" name="${fieldName}"
+                    accept="image/*"
+                    ${requiredAttr}
+                    class="w-full bg-white border-2 border-gray-200 rounded-lg md:rounded-xl px-3 md:px-4 py-2.5 md:py-3 file:mr-3 md:file:mr-4 file:py-1.5 md:file:py-2 file:px-3 md:file:px-4 file:rounded-full file:border-0 file:text-xs md:file:text-sm file:font-semibold file:bg-primary-50 file:text-primary-600 hover:file:bg-primary-100 text-sm md:text-base">
+                <p class="text-xs md:text-sm text-gray-500 mt-1">${field.placeholder || 'Upload an image'}</p>`;
+            }
+
+            html += `<input type="hidden" name="custom_field_name_${q}_${i}" value="${field.name}">
+                <input type="hidden" name="custom_field_type_${q}_${i}" value="${field.fieldType}">
+            </div>`;
+        });
+
+        html += '</div>';
+    }
+
+    // Add hidden field to track quantity for custom fields
+    html += `<input type="hidden" name="custom_fields_qty" value="${quantity}">`;
+
+    container.innerHTML = html;
+}
+
+// Initialize custom fields on page load
+document.addEventListener('DOMContentLoaded', function() {
+    if (typeof customFieldDefs !== 'undefined') {
+        const qtyInput = document.getElementById('quantity');
+        generateCustomFields(parseInt(qtyInput.value) || 1);
+
+        // Also listen for manual quantity input changes
+        qtyInput.addEventListener('change', function() {
+            let val = parseInt(this.value) || 1;
+            val = Math.max(1, Math.min({{ product.stock }}, val));
+            this.value = val;
+            generateCustomFields(val);
+        });
+    }
+});
+
+function changeImage(url, btn, index) {
+    document.getElementById('main-image').src = url;
+    document.querySelectorAll('.image-thumbnail').forEach(el => el.classList.remove('active'));
+    btn.classList.add('active');
+    currentImageIndex = index !== undefined ? index : 0;
+}
+
+// Lightbox Functions
+function openLightbox(index) {
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImage = document.getElementById('lightbox-image');
+
+    // Use current main image index if available
+    if (index === 0 && currentImageIndex > 0) {
+        index = currentImageIndex;
+    }
+
+    currentImageIndex = index;
+    lightboxImage.src = productImages[index] || document.getElementById('main-image').src;
+
+    updateLightboxUI();
+
+    lightbox.style.display = 'flex';
+    setTimeout(() => lightbox.classList.add('active'), 10);
+
+    // Prevent body scroll
+    document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+    const lightbox = document.getElementById('lightbox');
+    lightbox.classList.remove('active');
+    setTimeout(() => {
+        lightbox.style.display = 'none';
+    }, 300);
+
+    // Restore body scroll
+    document.body.style.overflow = '';
+}
+
+function navigateLightbox(direction) {
+    const totalImages = productImages.length;
+    if (totalImages <= 1) return;
+
+    currentImageIndex = (currentImageIndex + direction + totalImages) % totalImages;
+
+    const lightboxImage = document.getElementById('lightbox-image');
+    lightboxImage.src = productImages[currentImageIndex];
+
+    updateLightboxUI();
+}
+
+function goToImage(index) {
+    currentImageIndex = index;
+    const lightboxImage = document.getElementById('lightbox-image');
+    lightboxImage.src = productImages[currentImageIndex];
+    updateLightboxUI();
+}
+
+function updateLightboxUI() {
+    // Update counter
+    const counter = document.getElementById('lightbox-current');
+    if (counter) {
+        counter.textContent = currentImageIndex + 1;
+    }
+
+    // Update thumbnail active state
+    const thumbs = document.querySelectorAll('.lightbox-thumb');
+    thumbs.forEach((thumb, i) => {
+        thumb.classList.toggle('active', i === currentImageIndex);
+    });
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', function(e) {
+    const lightbox = document.getElementById('lightbox');
+    if (!lightbox.classList.contains('active')) return;
+
+    switch(e.key) {
+        case 'Escape':
+            closeLightbox();
+            break;
+        case 'ArrowLeft':
+            navigateLightbox(-1);
+            break;
+        case 'ArrowRight':
+            navigateLightbox(1);
+            break;
+    }
+});
+
+// Close lightbox when clicking outside image
+document.getElementById('lightbox').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeLightbox();
+    }
+});
+
+// Touch/Swipe support for mobile
+let touchStartX = 0;
+let touchEndX = 0;
+
+document.getElementById('lightbox').addEventListener('touchstart', function(e) {
+    touchStartX = e.changedTouches[0].screenX;
+}, { passive: true });
+
+document.getElementById('lightbox').addEventListener('touchend', function(e) {
+    touchEndX = e.changedTouches[0].screenX;
+    handleSwipe();
+}, { passive: true });
+
+function handleSwipe() {
+    const swipeThreshold = 50;
+    const diff = touchStartX - touchEndX;
+
+    if (Math.abs(diff) > swipeThreshold) {
+        if (diff > 0) {
+            navigateLightbox(1); // Swipe left = next
+        } else {
+            navigateLightbox(-1); // Swipe right = previous
+        }
+    }
+}
+
+// Tab Switching
+function switchTab(tabName) {
+    // Hide all tab contents
+    document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.add('hidden');
+    });
+
+    // Remove active state from all tab buttons
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+
+    // Show selected tab content
+    document.getElementById('content-' + tabName).classList.remove('hidden');
+
+    // Add active state to selected tab button
+    document.getElementById('tab-' + tabName).classList.add('active');
+}
+
+// Star Rating Interaction
+document.addEventListener('DOMContentLoaded', function() {
+    const starLabels = document.querySelectorAll('#star-rating .star-label');
+    let selectedRating = 0;
+
+    starLabels.forEach(label => {
+        label.addEventListener('mouseenter', function() {
+            const value = parseInt(this.dataset.value);
+            highlightStars(value);
+        });
+
+        label.addEventListener('mouseleave', function() {
+            highlightStars(selectedRating);
+        });
+
+        label.addEventListener('click', function() {
+            selectedRating = parseInt(this.dataset.value);
+            highlightStars(selectedRating);
+        });
+    });
+
+    function highlightStars(count) {
+        starLabels.forEach(label => {
+            const value = parseInt(label.dataset.value);
+            if (value <= count) {
+                label.classList.add('text-yellow-400');
+                label.classList.remove('text-gray-300');
+            } else {
+                label.classList.remove('text-yellow-400');
+                label.classList.add('text-gray-300');
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,396 @@
+{% extends 'base.html' %}
+
+{% block title %}Blog - {{ site_settings.site_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-gradient {
+        background: linear-gradient(135deg, #111827 0%, #1f2937 50%, #111827 100%);
+    }
+
+    .blog-card {
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .blog-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+
+    .featured-card {
+        transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .featured-card:hover {
+        transform: scale(1.02);
+    }
+
+    .tag-btn {
+        transition: all 0.3s ease;
+    }
+    .tag-btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .sidebar-card {
+        transition: all 0.3s ease;
+    }
+    .sidebar-card:hover {
+        transform: translateY(-4px);
+    }
+
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-slide-up {
+        animation: slideInUp 0.6s ease forwards;
+    }
+
+    .delay-100 { animation-delay: 0.1s; }
+    .delay-200 { animation-delay: 0.2s; }
+    .delay-300 { animation-delay: 0.3s; }
+
+    @media (max-width: 768px) {
+        .blog-card:hover {
+            transform: translateY(-5px);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-gradient relative overflow-hidden py-12 md:py-20">
+    <!-- Animated Background Elements -->
+    <div class="absolute inset-0 overflow-hidden">
+        <div class="absolute top-5 left-5 md:top-10 md:left-10 w-40 md:w-72 h-40 md:h-72 bg-primary-500/10 rounded-full blur-3xl animate-pulse"></div>
+        <div class="absolute bottom-5 right-5 md:bottom-10 md:right-10 w-48 md:w-96 h-48 md:h-96 bg-accent-500/10 rounded-full blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[250px] md:w-[500px] h-[250px] md:h-[500px] border border-gray-700/20 rounded-full hidden sm:block"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="text-center">
+            <div class="inline-flex items-center bg-primary-500/20 text-primary-400 px-3 md:px-4 py-1.5 md:py-2 rounded-full text-xs md:text-sm font-semibold mb-3 md:mb-4 animate-slide-up">
+                <i class="fas fa-newspaper mr-2"></i>
+                Latest Articles
+            </div>
+            <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-display font-bold text-white mb-3 md:mb-4 animate-slide-up delay-100">
+                OUR <span class="gradient-text">BLOG</span>
+            </h1>
+            <p class="text-base md:text-xl text-gray-400 max-w-2xl mx-auto animate-slide-up delay-200 px-4">
+                Tips, news, and insights from the sports world
+            </p>
+
+            <!-- Stats Row -->
+            <div class="flex flex-wrap justify-center gap-3 md:gap-6 mt-6 md:mt-8 animate-slide-up delay-300">
+                <div class="bg-white/5 backdrop-blur-sm px-4 md:px-6 py-2.5 md:py-3 rounded-xl md:rounded-2xl border border-gray-700/50">
+                    <div class="text-lg md:text-2xl font-display font-bold text-white">{{ posts.count() }}+</div>
+                    <div class="text-gray-500 text-[10px] md:text-sm uppercase tracking-wide">Articles</div>
+                </div>
+                <div class="bg-white/5 backdrop-blur-sm px-4 md:px-6 py-2.5 md:py-3 rounded-xl md:rounded-2xl border border-gray-700/50">
+                    <div class="text-lg md:text-2xl font-display font-bold text-white">{{ all_tags|length }}</div>
+                    <div class="text-gray-500 text-[10px] md:text-sm uppercase tracking-wide">Topics</div>
+                </div>
+                <div class="bg-white/5 backdrop-blur-sm px-4 md:px-6 py-2.5 md:py-3 rounded-xl md:rounded-2xl border border-gray-700/50">
+                    <div class="text-lg md:text-2xl font-display font-bold text-white"><i class="fas fa-fire text-primary-400"></i></div>
+                    <div class="text-gray-500 text-[10px] md:text-sm uppercase tracking-wide">Weekly</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Post Section -->
+{% if posts.count() > 0 %}
+{% set featured = posts.first() %}
+<section class="py-8 md:py-12 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-6 md:mb-8">
+            <span class="inline-block bg-primary-100 text-primary-600 px-3 md:px-4 py-1.5 md:py-2 rounded-full text-xs md:text-sm font-semibold uppercase tracking-wide">
+                <i class="fas fa-star mr-1.5 md:mr-2"></i>Featured Story
+            </span>
+        </div>
+
+        <a href="{{ url_for('blog.post_detail', slug=featured.slug) }}" class="block featured-card">
+            <div class="bg-white rounded-xl md:rounded-3xl shadow-xl overflow-hidden border border-gray-100 hover:border-primary-500/50 group">
+                <div class="grid md:grid-cols-2 gap-0">
+                    <!-- Image -->
+                    <div class="relative h-48 sm:h-56 md:h-auto overflow-hidden">
+                        {% if featured.featured_image %}
+                        <img src="{{ featured.featured_image }}" alt="{{ featured.title }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        {% else %}
+                        <div class="w-full h-full min-h-[200px] md:min-h-[300px] bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center">
+                            <i class="fas fa-newspaper text-5xl md:text-8xl text-white/30"></i>
+                        </div>
+                        {% endif %}
+                        <div class="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-black/60 via-transparent to-transparent"></div>
+                        <div class="absolute top-3 left-3 md:top-4 md:left-4">
+                            <span class="bg-primary-500 text-white text-[10px] md:text-sm px-2.5 md:px-4 py-1 md:py-2 rounded-full font-bold flex items-center">
+                                <i class="fas fa-fire mr-1.5 md:mr-2"></i>FEATURED
+                            </span>
+                        </div>
+                    </div>
+                    <!-- Content -->
+                    <div class="p-5 sm:p-6 md:p-10 flex flex-col justify-center">
+                        <div class="flex flex-wrap items-center gap-2 md:gap-3 text-xs md:text-sm text-gray-500 mb-3 md:mb-4">
+                            <span class="flex items-center bg-gray-100 px-2.5 md:px-3 py-1 md:py-1.5 rounded-full">
+                                <i class="fas fa-calendar text-primary-500 mr-1.5 md:mr-2"></i>
+                                {{ featured.published_at.strftime('%b %d, %Y') if featured.published_at else '' }}
+                            </span>
+                            <span class="flex items-center bg-gray-100 px-2.5 md:px-3 py-1 md:py-1.5 rounded-full">
+                                <i class="fas fa-clock text-primary-500 mr-1.5 md:mr-2"></i>
+                                {{ featured.reading_time }} min
+                            </span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-display font-bold text-gray-800 group-hover:text-primary-600 transition mb-3 md:mb-4 line-clamp-2">{{ featured.title }}</h2>
+                        <p class="text-gray-600 text-sm md:text-base lg:text-lg line-clamp-2 md:line-clamp-3 mb-4 md:mb-6">{{ featured.excerpt or featured.content[:200] }}</p>
+                        <div class="inline-flex items-center text-primary-600 font-bold text-sm md:text-lg group/link">
+                            Read Full Story
+                            <i class="fas fa-arrow-right ml-2 md:ml-3 group-hover/link:translate-x-2 transition-transform"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+</section>
+{% endif %}
+
+<!-- Main Content -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+    <div class="flex flex-col lg:flex-row gap-6 lg:gap-10">
+        <!-- Posts -->
+        <div class="flex-1">
+            {% if current_tag %}
+            <div class="mb-5 md:mb-6 animate-slide-up">
+                <div class="inline-flex items-center bg-gradient-to-r from-primary-500 to-primary-600 text-white px-4 md:px-5 py-2.5 md:py-3 rounded-xl md:rounded-2xl font-semibold text-sm md:text-base shadow-lg">
+                    <i class="fas fa-tag mr-2"></i>
+                    Tag: {{ current_tag }}
+                    <a href="{{ url_for('blog.index') }}" class="ml-2 md:ml-3 w-5 h-5 md:w-6 md:h-6 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center transition">
+                        <i class="fas fa-times text-xs md:text-sm"></i>
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Section Header -->
+            <div class="flex items-center justify-between mb-5 md:mb-8">
+                <div>
+                    <h2 class="text-xl md:text-2xl lg:text-3xl font-display font-bold text-gray-900">Latest Articles</h2>
+                    <p class="text-gray-500 text-sm md:text-base mt-1">Discover stories that inspire</p>
+                </div>
+            </div>
+
+            {% if posts.count() > 0 %}
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 lg:gap-8">
+                {% for post in posts %}
+                {% if not loop.first or current_tag %}
+                <article class="bg-white rounded-xl md:rounded-2xl shadow-lg md:shadow-xl overflow-hidden blog-card border border-gray-100 hover:border-primary-500/50 group animate-slide-up" style="animation-delay: {{ loop.index0 * 0.05 }}s;">
+                    <a href="{{ url_for('blog.post_detail', slug=post.slug) }}" class="block relative overflow-hidden">
+                        {% if post.featured_image %}
+                        <div class="relative h-40 sm:h-44 md:h-52 overflow-hidden">
+                            <img src="{{ post.featured_image }}" alt="{{ post.title }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        </div>
+                        {% else %}
+                        <div class="w-full h-40 sm:h-44 md:h-52 bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center group-hover:from-gray-200 group-hover:to-gray-300 transition relative">
+                            <div class="absolute inset-0 bg-gradient-to-br from-primary-500/10 to-accent-500/10"></div>
+                            <i class="fas fa-newspaper text-4xl md:text-5xl text-gray-400 relative z-10"></i>
+                        </div>
+                        {% endif %}
+                        <!-- Reading Time Badge -->
+                        <div class="absolute top-2.5 right-2.5 md:top-3 md:right-3">
+                            <span class="bg-white/90 backdrop-blur-sm text-gray-700 text-[10px] md:text-xs px-2 md:px-3 py-1 md:py-1.5 rounded-full font-semibold shadow-lg">
+                                <i class="fas fa-clock mr-1 text-primary-500"></i>{{ post.reading_time }} min
+                            </span>
+                        </div>
+                    </a>
+                    <div class="p-4 md:p-5 lg:p-6">
+                        <div class="flex items-center text-xs md:text-sm text-gray-500 mb-2 md:mb-3">
+                            <span class="flex items-center">
+                                <i class="fas fa-calendar text-primary-500 mr-1.5 md:mr-2"></i>
+                                {{ post.published_at.strftime('%b %d, %Y') if post.published_at else '' }}
+                            </span>
+                        </div>
+                        <a href="{{ url_for('blog.post_detail', slug=post.slug) }}" class="block text-base sm:text-lg md:text-xl font-display font-bold text-gray-800 hover:text-primary-600 transition line-clamp-2 mb-2 md:mb-3">{{ post.title }}</a>
+                        <p class="text-gray-600 line-clamp-2 text-sm md:text-base mb-3 md:mb-4">{{ post.excerpt or post.content[:120] }}</p>
+                        <a href="{{ url_for('blog.post_detail', slug=post.slug) }}" class="inline-flex items-center text-primary-600 font-semibold hover:text-primary-700 group/link text-sm md:text-base">
+                            Read More
+                            <i class="fas fa-arrow-right ml-2 group-hover/link:translate-x-1 transition-transform"></i>
+                        </a>
+                    </div>
+                </article>
+                {% endif %}
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% set total_pages = (total / per_page)|round(0, 'ceil')|int %}
+            {% if total_pages > 1 %}
+            <div class="flex justify-center mt-8 md:mt-12">
+                <div class="inline-flex items-center bg-white rounded-xl md:rounded-2xl shadow-lg p-1.5 md:p-2 border border-gray-100">
+                    {% if page > 1 %}
+                    <a href="{{ url_for('blog.index', tag=current_tag, page=page-1) }}" class="px-3 md:px-5 py-2 md:py-3 rounded-lg md:rounded-xl hover:bg-gray-50 text-gray-600 font-medium transition flex items-center text-sm md:text-base">
+                        <i class="fas fa-chevron-left mr-1 md:mr-2"></i><span class="hidden sm:inline">Previous</span>
+                    </a>
+                    {% endif %}
+
+                    <div class="flex items-center px-1 md:px-2">
+                        {% for p in range(1, total_pages + 1) %}
+                        {% if p == page %}
+                        <span class="w-8 h-8 md:w-12 md:h-12 bg-gradient-to-r from-primary-500 to-primary-600 text-white rounded-lg md:rounded-xl flex items-center justify-center font-bold text-sm md:text-base shadow-lg shadow-primary-500/30">{{ p }}</span>
+                        {% elif p <= 3 or p > total_pages - 3 or (p >= page - 1 and p <= page + 1) %}
+                        <a href="{{ url_for('blog.index', tag=current_tag, page=p) }}" class="w-8 h-8 md:w-12 md:h-12 rounded-lg md:rounded-xl hover:bg-gray-50 flex items-center justify-center font-medium text-gray-600 transition text-sm md:text-base">{{ p }}</a>
+                        {% elif p == 4 or p == total_pages - 3 %}
+                        <span class="w-8 h-8 md:w-12 md:h-12 flex items-center justify-center text-gray-400">...</span>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    {% if page < total_pages %}
+                    <a href="{{ url_for('blog.index', tag=current_tag, page=page+1) }}" class="px-3 md:px-5 py-2 md:py-3 rounded-lg md:rounded-xl hover:bg-gray-50 text-gray-600 font-medium transition flex items-center text-sm md:text-base">
+                        <span class="hidden sm:inline">Next</span><i class="fas fa-chevron-right ml-1 md:ml-2"></i>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+            {% else %}
+            <!-- Empty State -->
+            <div class="text-center py-12 md:py-20 bg-white rounded-2xl md:rounded-3xl shadow-xl border border-gray-100 animate-slide-up">
+                <div class="w-16 h-16 md:w-24 md:h-24 bg-gradient-to-br from-primary-500 to-primary-600 rounded-full flex items-center justify-center mx-auto mb-4 md:mb-6 shadow-xl shadow-primary-500/30">
+                    <i class="fas fa-newspaper text-2xl md:text-4xl text-white"></i>
+                </div>
+                <h2 class="text-xl md:text-2xl font-display font-bold text-gray-800 mb-2 md:mb-3">No Posts Yet</h2>
+                <p class="text-gray-600 mb-6 md:mb-8 text-sm md:text-base px-4">Check back later for updates and news from the sports world.</p>
+                <a href="{{ url_for('shop.index') }}" class="inline-flex items-center bg-gradient-to-r from-primary-500 to-primary-600 text-white px-6 md:px-8 py-3 md:py-4 rounded-full font-bold uppercase tracking-wide hover:from-primary-600 hover:to-primary-700 transition shadow-lg hover:shadow-primary-500/30 text-sm md:text-base">
+                    <i class="fas fa-shopping-bag mr-2 md:mr-3"></i>Shop Now
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <div class="lg:w-80 xl:w-96 flex-shrink-0">
+            <div class="lg:sticky lg:top-24 space-y-4 md:space-y-6">
+                <!-- Tags Card -->
+                {% if all_tags %}
+                <div class="bg-white rounded-xl md:rounded-2xl shadow-lg md:shadow-xl p-4 md:p-6 border border-gray-100 sidebar-card animate-slide-up" style="animation-delay: 0.2s;">
+                    <div class="flex items-center mb-4 md:mb-6">
+                        <div class="w-8 h-8 md:w-10 md:h-10 bg-gradient-to-br from-primary-500 to-primary-600 rounded-lg md:rounded-xl flex items-center justify-center mr-2.5 md:mr-3 shadow-lg shadow-primary-500/30">
+                            <i class="fas fa-tags text-white text-sm md:text-base"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-gray-800 text-base md:text-lg">Popular Tags</h3>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 md:gap-2">
+                        {% for tag in all_tags %}
+                        <a href="{{ url_for('blog.index', tag=tag) }}" class="tag-btn px-3 md:px-4 py-1.5 md:py-2 rounded-full text-xs md:text-sm font-semibold {% if tag == current_tag %}bg-gradient-to-r from-primary-500 to-primary-600 text-white shadow-lg shadow-primary-500/30{% else %}bg-gray-100 text-gray-700 hover:bg-primary-100 hover:text-primary-600{% endif %} transition">
+                            {{ tag }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- About Blog Card -->
+                <div class="bg-gradient-to-br from-dark-800 to-dark-900 rounded-xl md:rounded-2xl p-4 md:p-6 text-white relative overflow-hidden sidebar-card animate-slide-up" style="animation-delay: 0.25s;">
+                    <div class="absolute inset-0 sports-pattern opacity-10"></div>
+                    <div class="absolute -top-10 -right-10 w-24 md:w-32 h-24 md:h-32 bg-primary-500/20 rounded-full blur-2xl"></div>
+                    <div class="relative z-10">
+                        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-primary-500 to-accent-500 rounded-lg md:rounded-xl flex items-center justify-center mb-3 md:mb-4 shadow-lg">
+                            <i class="fas fa-bolt text-lg md:text-xl text-white"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-lg md:text-xl mb-1.5 md:mb-2">Sports Insights</h3>
+                        <p class="text-gray-400 text-xs md:text-sm mb-3 md:mb-4">Expert tips on training, nutrition, gear reviews, and the latest trends in athletic performance.</p>
+                        <div class="flex items-center gap-2 md:gap-3">
+                            <div class="flex -space-x-2">
+                                <div class="w-6 h-6 md:w-8 md:h-8 bg-primary-500 rounded-full border-2 border-dark-800 flex items-center justify-center">
+                                    <i class="fas fa-running text-[10px] md:text-xs text-white"></i>
+                                </div>
+                                <div class="w-6 h-6 md:w-8 md:h-8 bg-green-500 rounded-full border-2 border-dark-800 flex items-center justify-center">
+                                    <i class="fas fa-dumbbell text-[10px] md:text-xs text-white"></i>
+                                </div>
+                                <div class="w-6 h-6 md:w-8 md:h-8 bg-blue-500 rounded-full border-2 border-dark-800 flex items-center justify-center">
+                                    <i class="fas fa-heartbeat text-[10px] md:text-xs text-white"></i>
+                                </div>
+                            </div>
+                            <span class="text-gray-400 text-[10px] md:text-xs">Multi-sport coverage</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Newsletter CTA -->
+                <div class="bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl md:rounded-2xl p-4 md:p-6 text-white relative overflow-hidden sidebar-card animate-slide-up" style="animation-delay: 0.3s;">
+                    <div class="absolute inset-0 sports-pattern opacity-20"></div>
+                    <div class="absolute -bottom-10 -right-10 w-24 md:w-32 h-24 md:h-32 bg-white/10 rounded-full blur-2xl"></div>
+                    <div class="relative z-10">
+                        <div class="w-10 h-10 md:w-12 md:h-12 bg-white/20 rounded-lg md:rounded-xl flex items-center justify-center mb-3 md:mb-4">
+                            <i class="fas fa-envelope text-lg md:text-xl"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-lg md:text-xl mb-1.5 md:mb-2">Stay Updated</h3>
+                        <p class="text-primary-100 text-xs md:text-sm mb-3 md:mb-4">Get the latest news and exclusive offers directly in your inbox.</p>
+                        <a href="{{ url_for('main.contact') }}" class="inline-flex items-center bg-white text-primary-600 px-4 md:px-5 py-2.5 md:py-3 rounded-lg md:rounded-xl font-bold text-xs md:text-sm uppercase tracking-wide hover:bg-gray-100 transition shadow-lg">
+                            Subscribe Now
+                            <i class="fas fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Shop CTA Card -->
+                <div class="bg-gradient-to-br from-accent-500 to-accent-600 rounded-xl md:rounded-2xl p-4 md:p-6 text-white relative overflow-hidden sidebar-card animate-slide-up" style="animation-delay: 0.35s;">
+                    <div class="absolute inset-0 sports-pattern opacity-20"></div>
+                    <div class="relative z-10">
+                        <div class="flex items-center justify-between mb-3 md:mb-4">
+                            <div class="w-10 h-10 md:w-12 md:h-12 bg-white/20 rounded-lg md:rounded-xl flex items-center justify-center">
+                                <i class="fas fa-shopping-bag text-lg md:text-xl"></i>
+                            </div>
+                            <span class="bg-white/20 px-2.5 md:px-3 py-0.5 md:py-1 rounded-full text-[10px] md:text-xs font-bold">NEW ARRIVALS</span>
+                        </div>
+                        <h3 class="font-display font-bold text-lg md:text-xl mb-1.5 md:mb-2">Shop Premium Gear</h3>
+                        <p class="text-accent-100 text-xs md:text-sm mb-3 md:mb-4">Discover our latest collection of high-performance sportswear.</p>
+                        <a href="{{ url_for('shop.index') }}" class="inline-flex items-center bg-white text-accent-600 px-4 md:px-5 py-2.5 md:py-3 rounded-lg md:rounded-xl font-bold text-xs md:text-sm uppercase tracking-wide hover:bg-gray-100 transition shadow-lg">
+                            Shop Now
+                            <i class="fas fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Newsletter Banner -->
+<section class="py-10 md:py-16 bg-gray-100">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <div class="bg-dark-900 rounded-2xl md:rounded-3xl p-6 sm:p-8 md:p-12 relative overflow-hidden">
+            <div class="absolute inset-0 sports-pattern opacity-10"></div>
+            <div class="absolute top-0 right-0 w-32 md:w-64 h-32 md:h-64 bg-primary-500/20 rounded-full blur-3xl"></div>
+            <div class="absolute bottom-0 left-0 w-24 md:w-48 h-24 md:h-48 bg-accent-500/20 rounded-full blur-3xl"></div>
+
+            <div class="relative z-10">
+                <span class="inline-flex items-center justify-center w-12 h-12 md:w-16 md:h-16 bg-gradient-to-br from-primary-500 to-accent-500 rounded-full mb-4 md:mb-6 shadow-xl">
+                    <i class="fas fa-medal text-lg md:text-2xl text-white"></i>
+                </span>
+                <h2 class="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-display font-bold text-white mb-3 md:mb-4">NEVER MISS AN UPDATE</h2>
+                <p class="text-gray-400 text-sm md:text-lg mb-6 md:mb-8 max-w-xl mx-auto">
+                    Subscribe to our newsletter for exclusive content, training tips, and special offers.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-3 md:gap-4 justify-center">
+                    <a href="{{ url_for('auth.register') }}" class="bg-gradient-to-r from-primary-500 to-primary-600 text-white px-6 md:px-8 py-3 md:py-4 rounded-full font-bold uppercase tracking-wide hover:from-primary-600 hover:to-primary-700 transition shadow-lg text-xs md:text-base">
+                        Join the Community
+                    </a>
+                    <a href="{{ url_for('shop.index') }}" class="border-2 border-gray-600 text-white px-6 md:px-8 py-3 md:py-4 rounded-full font-bold uppercase tracking-wide hover:border-primary-500 hover:text-primary-400 transition text-xs md:text-base">
+                        Shop Products
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

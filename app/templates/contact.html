@@ -1,0 +1,333 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact Us - {{ site_settings.site_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-gradient {
+        background: linear-gradient(135deg, #111827 0%, #1f2937 50%, #111827 100%);
+    }
+
+    .contact-card {
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .contact-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+
+    .form-input {
+        transition: all 0.3s ease;
+    }
+    .form-input:focus {
+        transform: translateY(-2px);
+    }
+
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-slide-up {
+        animation: slideInUp 0.6s ease forwards;
+    }
+
+    .delay-100 { animation-delay: 0.1s; }
+    .delay-200 { animation-delay: 0.2s; }
+    .delay-300 { animation-delay: 0.3s; }
+
+    .social-btn {
+        transition: all 0.3s ease;
+    }
+    .social-btn:hover {
+        transform: translateY(-4px) scale(1.1);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-gradient relative overflow-hidden py-16 md:py-32">
+    <!-- Animated Background Elements -->
+    <div class="absolute inset-0 overflow-hidden">
+        <div class="absolute top-10 left-5 md:top-20 md:left-10 w-40 md:w-72 h-40 md:h-72 bg-primary-500/10 rounded-full blur-3xl animate-pulse"></div>
+        <div class="absolute bottom-10 right-5 md:bottom-20 md:right-10 w-48 md:w-96 h-48 md:h-96 bg-accent-500/10 rounded-full blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[300px] md:w-[600px] h-[300px] md:h-[600px] border border-gray-700/30 rounded-full hidden sm:block"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="text-center">
+            <div class="inline-flex items-center bg-primary-500/20 text-primary-400 px-3 md:px-4 py-1.5 md:py-2 rounded-full text-xs md:text-sm font-semibold mb-4 md:mb-6 animate-slide-up">
+                <i class="fas fa-headset mr-2"></i>
+                Get in Touch
+            </div>
+
+            <h1 class="text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-display font-bold text-white mb-4 md:mb-6 leading-tight animate-slide-up delay-100">
+                LET'S
+                <span class="gradient-text block">CONNECT</span>
+            </h1>
+
+            <p class="text-base md:text-xl text-gray-400 mb-6 md:mb-8 max-w-2xl mx-auto animate-slide-up delay-200">
+                Have a question or need assistance? Our team is here to help you gear up for success. Reach out anytime!
+            </p>
+        </div>
+    </div>
+
+</section>
+
+<!-- Quick Contact Cards -->
+<section class="py-12 md:py-16 bg-white relative -mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid md:grid-cols-3 gap-4 md:gap-8 -mt-16 md:-mt-20 relative z-20">
+            {% if site_settings.phone %}
+            <div class="bg-white rounded-xl md:rounded-2xl shadow-2xl p-5 md:p-8 text-center contact-card border border-gray-100 hover:border-primary-500/50">
+                <div class="w-12 h-12 md:w-16 md:h-16 bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl md:rounded-2xl flex items-center justify-center mx-auto mb-4 md:mb-6 shadow-lg shadow-primary-500/30">
+                    <i class="fas fa-phone text-lg md:text-2xl text-white"></i>
+                </div>
+                <h3 class="text-lg md:text-xl font-bold text-gray-800 mb-1 md:mb-2">Call Us</h3>
+                <p class="text-gray-500 mb-2 md:mb-4 text-sm md:text-base">Available 24/7 for your queries</p>
+                <a href="tel:{{ site_settings.phone }}" class="text-base md:text-lg font-semibold text-primary-600 hover:text-primary-700">{{ site_settings.phone }}</a>
+            </div>
+            {% endif %}
+
+            {% if site_settings.email %}
+            <div class="bg-white rounded-xl md:rounded-2xl shadow-2xl p-5 md:p-8 text-center contact-card border border-gray-100 hover:border-accent-500/50">
+                <div class="w-12 h-12 md:w-16 md:h-16 bg-gradient-to-br from-accent-500 to-accent-600 rounded-xl md:rounded-2xl flex items-center justify-center mx-auto mb-4 md:mb-6 shadow-lg shadow-accent-500/30">
+                    <i class="fas fa-envelope text-lg md:text-2xl text-white"></i>
+                </div>
+                <h3 class="text-lg md:text-xl font-bold text-gray-800 mb-1 md:mb-2">Email Us</h3>
+                <p class="text-gray-500 mb-2 md:mb-4 text-sm md:text-base">We'll respond within 24 hours</p>
+                <a href="mailto:{{ site_settings.email }}" class="text-base md:text-lg font-semibold text-accent-600 hover:text-accent-700 break-all">{{ site_settings.email }}</a>
+            </div>
+            {% endif %}
+
+            {% if site_settings.address %}
+            <div class="bg-white rounded-xl md:rounded-2xl shadow-2xl p-5 md:p-8 text-center contact-card border border-gray-100 hover:border-green-500/50">
+                <div class="w-12 h-12 md:w-16 md:h-16 bg-gradient-to-br from-green-500 to-green-600 rounded-xl md:rounded-2xl flex items-center justify-center mx-auto mb-4 md:mb-6 shadow-lg shadow-green-500/30">
+                    <i class="fas fa-map-marker-alt text-lg md:text-2xl text-white"></i>
+                </div>
+                <h3 class="text-lg md:text-xl font-bold text-gray-800 mb-1 md:mb-2">Visit Us</h3>
+                <p class="text-gray-500 mb-2 md:mb-4 text-sm md:text-base">Come say hello!</p>
+                <p class="text-gray-700 text-sm md:text-base">{{ site_settings.address }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Contact Form Section -->
+<section id="contact-form" class="py-12 md:py-20 bg-gray-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-2 gap-8 md:gap-16">
+            <!-- Contact Form -->
+            <div class="bg-white rounded-2xl md:rounded-3xl shadow-2xl p-6 md:p-12">
+                <div class="mb-6 md:mb-8">
+                    <span class="inline-block bg-primary-100 text-primary-600 px-3 md:px-4 py-1.5 md:py-2 rounded-full text-xs md:text-sm font-semibold uppercase tracking-wide mb-3 md:mb-4">
+                        <i class="fas fa-paper-plane mr-2"></i>Send Message
+                    </span>
+                    <h2 class="text-2xl md:text-4xl font-display font-bold text-gray-900">DROP US A LINE</h2>
+                    <p class="text-gray-600 mt-2 text-sm md:text-base">Fill out the form and we'll get back to you shortly.</p>
+                </div>
+
+                <form action="{{ url_for('main.contact') }}" method="POST" class="space-y-4 md:space-y-6">
+                    <div class="grid md:grid-cols-2 gap-4 md:gap-6">
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2 text-sm md:text-base">
+                                <i class="fas fa-user text-primary-500 mr-2"></i>Full Name
+                            </label>
+                            <input type="text" name="name" required class="form-input w-full bg-gray-50 border-2 border-gray-200 rounded-xl px-4 md:px-5 py-3 md:py-4 focus:outline-none focus:border-primary-500 focus:bg-white transition text-gray-800 text-sm md:text-base" placeholder="Your name">
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2 text-sm md:text-base">
+                                <i class="fas fa-phone text-primary-500 mr-2"></i>Phone
+                            </label>
+                            <input type="tel" name="phone" class="form-input w-full bg-gray-50 border-2 border-gray-200 rounded-xl px-4 md:px-5 py-3 md:py-4 focus:outline-none focus:border-primary-500 focus:bg-white transition text-gray-800 text-sm md:text-base" placeholder="+91 9876543210">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2 text-sm md:text-base">
+                            <i class="fas fa-envelope text-primary-500 mr-2"></i>Email Address
+                        </label>
+                        <input type="email" name="email" required class="form-input w-full bg-gray-50 border-2 border-gray-200 rounded-xl px-4 md:px-5 py-3 md:py-4 focus:outline-none focus:border-primary-500 focus:bg-white transition text-gray-800 text-sm md:text-base" placeholder="your@email.com">
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2 text-sm md:text-base">
+                            <i class="fas fa-tag text-primary-500 mr-2"></i>Subject
+                        </label>
+                        <select name="subject" class="form-input w-full bg-gray-50 border-2 border-gray-200 rounded-xl px-4 md:px-5 py-3 md:py-4 focus:outline-none focus:border-primary-500 focus:bg-white transition text-gray-800 text-sm md:text-base">
+                            <option value="">Select a subject</option>
+                            <option value="general">General Inquiry</option>
+                            <option value="order">Order Related</option>
+                            <option value="product">Product Inquiry</option>
+                            <option value="return">Returns & Refunds</option>
+                            <option value="feedback">Feedback</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2 text-sm md:text-base">
+                            <i class="fas fa-comment text-primary-500 mr-2"></i>Message
+                        </label>
+                        <textarea name="message" rows="4" required class="form-input w-full bg-gray-50 border-2 border-gray-200 rounded-xl px-4 md:px-5 py-3 md:py-4 focus:outline-none focus:border-primary-500 focus:bg-white transition text-gray-800 resize-none text-sm md:text-base" placeholder="How can we help you?"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full bg-gradient-to-r from-primary-500 to-primary-600 text-white py-3 md:py-4 rounded-xl font-bold text-base md:text-lg uppercase tracking-wide hover:from-primary-600 hover:to-primary-700 transition shadow-lg hover:shadow-primary-500/50 flex items-center justify-center">
+                        <i class="fas fa-paper-plane mr-2 md:mr-3"></i>
+                        Send Message
+                    </button>
+                </form>
+            </div>
+
+            <!-- Info Section -->
+            <div class="space-y-4 md:space-y-8">
+                <!-- Business Hours -->
+                <div class="bg-dark-900 rounded-2xl md:rounded-3xl p-6 md:p-10 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 md:w-48 h-32 md:h-48 bg-primary-500/10 rounded-full blur-3xl"></div>
+                    <div class="absolute bottom-0 left-0 w-32 md:w-48 h-32 md:h-48 bg-accent-500/10 rounded-full blur-3xl"></div>
+
+                    <div class="relative z-10">
+                        <div class="flex items-center mb-4 md:mb-6">
+                            <div class="w-10 h-10 md:w-14 md:h-14 bg-gradient-to-br from-primary-500 to-accent-500 rounded-lg md:rounded-xl flex items-center justify-center mr-3 md:mr-4">
+                                <i class="fas fa-clock text-base md:text-xl text-white"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl md:text-2xl font-bold text-white">Business Hours</h3>
+                                <p class="text-gray-400 text-sm md:text-base">When you can reach us</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3 md:space-y-4">
+                            <div class="flex justify-between items-center py-2 md:py-3 border-b border-gray-700/50">
+                                <span class="text-gray-300 flex items-center text-sm md:text-base">
+                                    <i class="fas fa-calendar-day text-primary-500 mr-2 md:mr-3"></i>Monday - Friday
+                                </span>
+                                <span class="text-white font-semibold bg-primary-500/20 px-3 md:px-4 py-1 rounded-full text-xs md:text-sm">9:00 AM - 8:00 PM</span>
+                            </div>
+                            <div class="flex justify-between items-center py-2 md:py-3 border-b border-gray-700/50">
+                                <span class="text-gray-300 flex items-center text-sm md:text-base">
+                                    <i class="fas fa-calendar-day text-accent-500 mr-2 md:mr-3"></i>Saturday
+                                </span>
+                                <span class="text-white font-semibold bg-accent-500/20 px-3 md:px-4 py-1 rounded-full text-xs md:text-sm">10:00 AM - 6:00 PM</span>
+                            </div>
+                            <div class="flex justify-between items-center py-2 md:py-3">
+                                <span class="text-gray-300 flex items-center text-sm md:text-base">
+                                    <i class="fas fa-calendar-day text-gray-500 mr-2 md:mr-3"></i>Sunday
+                                </span>
+                                <span class="text-gray-400 font-semibold bg-gray-700/50 px-3 md:px-4 py-1 rounded-full text-xs md:text-sm">Closed</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Social Links -->
+                {% if site_settings.social_links %}
+                <div class="bg-white rounded-2xl md:rounded-3xl shadow-xl p-6 md:p-10 border border-gray-100">
+                    <div class="flex items-center mb-4 md:mb-6">
+                        <div class="w-10 h-10 md:w-14 md:h-14 bg-gradient-to-br from-blue-500 to-purple-500 rounded-lg md:rounded-xl flex items-center justify-center mr-3 md:mr-4">
+                            <i class="fas fa-share-alt text-base md:text-xl text-white"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl md:text-2xl font-bold text-gray-900">Follow Us</h3>
+                            <p class="text-gray-500 text-sm md:text-base">Stay connected on social media</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-5 gap-2 md:gap-4">
+                        {% if site_settings.social_links.facebook %}
+                        <a href="{{ site_settings.social_links.facebook }}" class="social-btn w-10 h-10 md:w-14 md:h-14 bg-blue-600 text-white rounded-xl md:rounded-2xl flex items-center justify-center hover:bg-blue-700 shadow-lg shadow-blue-500/30">
+                            <i class="fab fa-facebook-f text-sm md:text-xl"></i>
+                        </a>
+                        {% endif %}
+                        {% if site_settings.social_links.instagram %}
+                        <a href="{{ site_settings.social_links.instagram }}" class="social-btn w-10 h-10 md:w-14 md:h-14 bg-gradient-to-br from-purple-500 to-pink-500 text-white rounded-xl md:rounded-2xl flex items-center justify-center shadow-lg shadow-pink-500/30">
+                            <i class="fab fa-instagram text-sm md:text-xl"></i>
+                        </a>
+                        {% endif %}
+                        {% if site_settings.social_links.twitter %}
+                        <a href="{{ site_settings.social_links.twitter }}" class="social-btn w-10 h-10 md:w-14 md:h-14 bg-sky-500 text-white rounded-xl md:rounded-2xl flex items-center justify-center hover:bg-sky-600 shadow-lg shadow-sky-500/30">
+                            <i class="fab fa-twitter text-sm md:text-xl"></i>
+                        </a>
+                        {% endif %}
+                        {% if site_settings.social_links.youtube %}
+                        <a href="{{ site_settings.social_links.youtube }}" class="social-btn w-10 h-10 md:w-14 md:h-14 bg-red-600 text-white rounded-xl md:rounded-2xl flex items-center justify-center hover:bg-red-700 shadow-lg shadow-red-500/30">
+                            <i class="fab fa-youtube text-sm md:text-xl"></i>
+                        </a>
+                        {% endif %}
+                        {% if site_settings.social_links.whatsapp %}
+                        <a href="https://wa.me/{{ site_settings.social_links.whatsapp }}" class="social-btn w-10 h-10 md:w-14 md:h-14 bg-green-500 text-white rounded-xl md:rounded-2xl flex items-center justify-center hover:bg-green-600 shadow-lg shadow-green-500/30">
+                            <i class="fab fa-whatsapp text-sm md:text-xl"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Quick Help -->
+                <div class="bg-gradient-to-r from-primary-500 to-primary-600 rounded-2xl md:rounded-3xl p-6 md:p-10 text-white relative overflow-hidden">
+                    <div class="absolute inset-0 sports-pattern"></div>
+                    <div class="relative z-10">
+                        <div class="flex items-center mb-3 md:mb-4">
+                            <div class="w-10 h-10 md:w-14 md:h-14 bg-white/20 backdrop-blur-sm rounded-lg md:rounded-xl flex items-center justify-center mr-3 md:mr-4">
+                                <i class="fas fa-bolt text-base md:text-xl text-white"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl md:text-2xl font-bold">Need Quick Help?</h3>
+                                <p class="text-primary-100 text-sm md:text-base">We've got you covered</p>
+                            </div>
+                        </div>
+                        <p class="text-primary-100 mb-4 md:mb-6 text-sm md:text-base">
+                            Check out our FAQ section for instant answers to common questions about orders, shipping, and returns.
+                        </p>
+                        <a href="{{ url_for('shop.index') }}" class="inline-flex items-center bg-white text-primary-600 px-4 md:px-6 py-2 md:py-3 rounded-lg md:rounded-xl font-bold uppercase tracking-wide hover:bg-gray-100 transition text-sm md:text-base">
+                            Start Shopping
+                            <i class="fas fa-arrow-right ml-2 md:ml-3"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Map Section (Optional - Placeholder) -->
+<section class="py-12 md:py-20 bg-dark-900 relative overflow-hidden">
+    <div class="absolute inset-0 sports-pattern"></div>
+    <div class="absolute top-0 left-0 w-48 md:w-96 h-48 md:h-96 bg-primary-500/10 rounded-full blur-3xl"></div>
+    <div class="absolute bottom-0 right-0 w-48 md:w-96 h-48 md:h-96 bg-accent-500/10 rounded-full blur-3xl"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="text-center mb-8 md:mb-12">
+            <span class="inline-block bg-primary-500/20 text-primary-400 px-3 md:px-4 py-1.5 md:py-2 rounded-full text-xs md:text-sm font-semibold uppercase tracking-wide mb-3 md:mb-4">
+                <i class="fas fa-map mr-2"></i>Our Location
+            </span>
+            <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-display font-bold text-white">FIND US HERE</h2>
+            <p class="text-gray-400 mt-2 md:mt-4 text-sm md:text-lg">Visit our store for an exclusive in-person experience</p>
+        </div>
+
+        <div class="bg-dark-800/80 backdrop-blur-sm rounded-2xl md:rounded-3xl p-3 md:p-4 border border-gray-700/50">
+            <div class="bg-gray-700/50 rounded-xl md:rounded-2xl h-56 md:h-80 flex items-center justify-center">
+                <div class="text-center px-4">
+                    <div class="w-14 h-14 md:w-20 md:h-20 bg-gradient-to-br from-primary-500 to-accent-500 rounded-full flex items-center justify-center mx-auto mb-4 md:mb-6 animate-pulse-glow">
+                        <i class="fas fa-map-marker-alt text-xl md:text-3xl text-white"></i>
+                    </div>
+                    <h3 class="text-lg md:text-xl font-bold text-white mb-1 md:mb-2">AS Sportswear Store</h3>
+                    {% if site_settings.address %}
+                    <p class="text-gray-400 text-sm md:text-base">{{ site_settings.address }}</p>
+                    {% else %}
+                    <p class="text-gray-400 text-sm md:text-base">Your premium sportswear destination</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

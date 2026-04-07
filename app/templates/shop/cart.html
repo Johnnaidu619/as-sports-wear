@@ -1,0 +1,289 @@
+{% extends 'base.html' %}
+
+{% block title %}Shopping Cart - {{ site_settings.site_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-gradient {
+        background: linear-gradient(135deg, #111827 0%, #1f2937 50%, #111827 100%);
+    }
+
+    .cart-item {
+        transition: all 0.3s ease;
+    }
+    .cart-item:hover {
+        background-color: #f9fafb;
+    }
+
+    .qty-btn {
+        transition: all 0.2s ease;
+    }
+    .qty-btn:hover:not(:disabled) {
+        background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+        color: white;
+        border-color: #dc2626;
+    }
+
+    .summary-card {
+        transition: all 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+        animation: fadeIn 0.5s ease forwards;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-gradient relative overflow-hidden py-10 md:py-16">
+    <div class="absolute inset-0 overflow-hidden">
+        <div class="absolute top-5 left-5 md:top-10 md:left-10 w-40 md:w-72 h-40 md:h-72 bg-primary-500/10 rounded-full blur-3xl animate-pulse"></div>
+        <div class="absolute bottom-5 right-5 md:bottom-10 md:right-10 w-48 md:w-96 h-48 md:h-96 bg-accent-500/10 rounded-full blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="text-center">
+            <div class="inline-flex items-center bg-primary-500/20 text-primary-400 px-3 md:px-4 py-1.5 md:py-2 rounded-full text-xs md:text-sm font-semibold mb-3 md:mb-4">
+                <i class="fas fa-shopping-cart mr-2"></i>
+                Your Cart
+            </div>
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-display font-bold text-white mb-2">
+                SHOPPING <span class="gradient-text">CART</span>
+            </h1>
+            {% if cart and cart.items %}
+            <p class="text-gray-400 text-sm md:text-base">{{ cart.items|length }} item(s) in your cart</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+    {% if cart and cart.items %}
+    <div class="grid lg:grid-cols-3 gap-6 md:gap-8">
+        <!-- Cart Items -->
+        <div class="lg:col-span-2 animate-fade-in">
+            <div class="bg-white rounded-2xl md:rounded-3xl shadow-xl overflow-hidden border border-gray-100">
+                <div class="divide-y divide-gray-100">
+                    {% for item in cart.items %}
+                    {% if item.product %}
+                    <div class="cart-item p-4 md:p-6">
+                        <div class="flex flex-col sm:flex-row items-start gap-4 md:gap-6">
+                            <div class="w-20 h-20 md:w-28 md:h-28 bg-gray-100 rounded-xl md:rounded-2xl overflow-hidden flex-shrink-0 shadow-md">
+                                <img src="{{ item.product.primary_image }}" alt="{{ item.product.name }}" class="w-full h-full object-cover">
+                            </div>
+                            <div class="flex-1 w-full">
+                                <a href="{{ url_for('shop.product_detail', slug=item.product.slug) }}" class="font-semibold text-gray-800 hover:text-primary-600 transition text-sm md:text-lg line-clamp-2">{{ item.product.name }}</a>
+                                {% if item.size or item.color %}
+                                <div class="flex flex-wrap gap-1.5 md:gap-2 mt-1.5 md:mt-2">
+                                    {% if item.size %}
+                                    <span class="inline-flex items-center bg-gray-100 text-gray-600 text-xs md:text-sm px-2 md:px-3 py-0.5 md:py-1 rounded-full">
+                                        <i class="fas fa-ruler text-[10px] md:text-xs mr-1 text-primary-500"></i>{{ item.size }}
+                                    </span>
+                                    {% endif %}
+                                    {% if item.color %}
+                                    <span class="inline-flex items-center bg-gray-100 text-gray-600 text-xs md:text-sm px-2 md:px-3 py-0.5 md:py-1 rounded-full">
+                                        <i class="fas fa-palette text-[10px] md:text-xs mr-1 text-primary-500"></i>{{ item.color }}
+                                    </span>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+                                <p class="text-primary-600 font-bold text-base md:text-xl mt-1.5 md:mt-2">{{ site_settings.currency_symbol }}{{ item.product.price }}</p>
+                            </div>
+                            <div class="flex sm:flex-col items-center sm:items-end gap-3 md:gap-4 w-full sm:w-auto">
+                                <form action="{{ url_for('cart.update_cart') }}" method="POST" class="flex items-center bg-gray-50 rounded-lg md:rounded-xl p-0.5 md:p-1 border border-gray-200">
+                                    <input type="hidden" name="product_id" value="{{ item.product.id }}">
+                                    <input type="hidden" name="size" value="{{ item.size or '' }}">
+                                    <input type="hidden" name="color" value="{{ item.color or '' }}">
+                                    <input type="hidden" name="item_index" value="{{ loop.index0 }}">
+                                    <button type="submit" name="quantity" value="{{ item.quantity - 1 }}" class="qty-btn w-8 h-8 md:w-10 md:h-10 rounded-md md:rounded-lg border border-gray-200 bg-white flex items-center justify-center text-gray-700 transition" {% if item.quantity <= 1 %}disabled{% endif %}>
+                                        <i class="fas fa-minus text-xs md:text-sm"></i>
+                                    </button>
+                                    <span class="w-8 md:w-12 text-center font-bold text-gray-800 text-sm md:text-base">{{ item.quantity }}</span>
+                                    <button type="submit" name="quantity" value="{{ item.quantity + 1 }}" class="qty-btn w-8 h-8 md:w-10 md:h-10 rounded-md md:rounded-lg border border-gray-200 bg-white flex items-center justify-center text-gray-700 transition">
+                                        <i class="fas fa-plus text-xs md:text-sm"></i>
+                                    </button>
+                                </form>
+                                <div class="text-right flex-1 sm:flex-none">
+                                    <p class="text-xs md:text-sm text-gray-500">Subtotal</p>
+                                    <p class="font-bold text-gray-800 text-base md:text-xl">{{ site_settings.currency_symbol }}{{ item.subtotal }}</p>
+                                </div>
+                                <form action="{{ url_for('cart.remove_from_cart') }}" method="POST">
+                                    <input type="hidden" name="product_id" value="{{ item.product.id }}">
+                                    <input type="hidden" name="size" value="{{ item.size or '' }}">
+                                    <input type="hidden" name="color" value="{{ item.color or '' }}">
+                                    <input type="hidden" name="item_index" value="{{ loop.index0 }}">
+                                    <button type="submit" class="text-red-500 hover:text-red-700 transition hover:bg-red-50 p-1.5 md:p-2 rounded-lg">
+                                        <i class="fas fa-trash text-sm md:text-base"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        {% if item.custom_field_values %}
+                        <div class="mt-3 md:mt-4 sm:ml-24 md:ml-34 sm:pl-4 md:pl-6 border-l-4 border-primary-200 bg-primary-50/50 rounded-r-lg md:rounded-r-xl py-2 md:py-3 pr-3 md:pr-4">
+                            <p class="text-xs md:text-sm font-semibold text-gray-700 mb-1.5 md:mb-2 flex items-center">
+                                <i class="fas fa-magic text-primary-500 mr-2"></i>Customizations
+                            </p>
+                            <div class="space-y-1.5 md:space-y-2">
+                                {% for field_value in item.custom_field_values %}
+                                <div class="text-xs md:text-sm flex items-center flex-wrap">
+                                    <span class="text-gray-600 font-medium">{{ field_value.field_name }}:</span>
+                                    {% if field_value.field_type == 'image' %}
+                                    <a href="{{ field_value.value }}" target="_blank" class="ml-2">
+                                        <img src="{{ field_value.value }}" alt="{{ field_value.field_name }}" class="w-10 h-10 md:w-12 md:h-12 object-cover rounded-lg border-2 border-gray-200 hover:border-primary-500 transition">
+                                    </a>
+                                    {% else %}
+                                    <span class="text-gray-800 ml-2 bg-white px-2 md:px-3 py-0.5 md:py-1 rounded-full text-xs md:text-sm">{{ field_value.value }}</span>
+                                    {% endif %}
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="mt-4 md:mt-6 flex flex-col sm:flex-row justify-between items-center gap-3 md:gap-4">
+                <a href="{{ url_for('shop.index') }}" class="inline-flex items-center text-primary-600 hover:text-primary-700 font-semibold transition text-sm md:text-base">
+                    <i class="fas fa-arrow-left mr-2"></i>Continue Shopping
+                </a>
+                <form action="{{ url_for('cart.clear_cart') }}" method="POST">
+                    <button type="submit" class="inline-flex items-center text-red-500 hover:text-red-700 font-semibold transition text-sm md:text-base" onclick="return confirm('Clear all items from cart?')">
+                        <i class="fas fa-trash mr-2"></i>Clear Cart
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="lg:col-span-1 animate-fade-in" style="animation-delay: 0.1s;">
+            <div class="bg-white rounded-2xl md:rounded-3xl shadow-xl p-5 md:p-8 sticky top-24 border border-gray-100">
+                <h3 class="text-lg md:text-xl font-display font-bold text-gray-800 mb-4 md:mb-6 flex items-center">
+                    <div class="w-8 h-8 md:w-10 md:h-10 bg-gradient-to-br from-primary-500 to-primary-600 rounded-lg md:rounded-xl flex items-center justify-center mr-2 md:mr-3">
+                        <i class="fas fa-receipt text-white text-sm md:text-base"></i>
+                    </div>
+                    Order Summary
+                </h3>
+
+                <!-- Coupon -->
+                <div class="mb-4 md:mb-6 pb-4 md:pb-6 border-b border-gray-100">
+                    <label class="block text-gray-700 font-semibold mb-2 md:mb-3 flex items-center text-sm md:text-base">
+                        <i class="fas fa-tag text-primary-500 mr-2"></i>Have a coupon?
+                    </label>
+                    <div class="flex gap-2">
+                        <input type="text" id="coupon-code" placeholder="Enter code" class="flex-1 bg-gray-50 border-2 border-gray-200 rounded-lg md:rounded-xl px-3 md:px-4 py-2.5 md:py-3 focus:outline-none focus:border-primary-500 transition font-medium text-sm md:text-base">
+                        <button type="button" onclick="applyCoupon()" class="bg-dark-900 text-white px-4 md:px-5 py-2.5 md:py-3 rounded-lg md:rounded-xl font-semibold hover:bg-dark-800 transition text-sm md:text-base">Apply</button>
+                    </div>
+                    <p id="coupon-message" class="text-xs md:text-sm mt-2 hidden font-medium"></p>
+                </div>
+
+                <div class="space-y-3 md:space-y-4 text-gray-600 text-sm md:text-base">
+                    <div class="flex justify-between items-center">
+                        <span class="flex items-center">
+                            <i class="fas fa-shopping-bag text-gray-400 mr-2"></i>Subtotal
+                        </span>
+                        <span id="subtotal" class="font-semibold text-gray-800">{{ site_settings.currency_symbol }}{{ cart.total }}</span>
+                    </div>
+                    <div class="flex justify-between items-center" id="discount-row" style="display: none;">
+                        <span class="flex items-center text-green-600">
+                            <i class="fas fa-percent mr-2"></i>Discount
+                        </span>
+                        <span class="text-green-600 font-semibold" id="discount-amount">-{{ site_settings.currency_symbol }}0</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="flex items-center">
+                            <i class="fas fa-truck text-gray-400 mr-2"></i>Shipping
+                        </span>
+                        <span class="font-semibold {% if cart.total >= site_settings.free_shipping_threshold|float %}text-green-600{% else %}text-gray-800{% endif %}">
+                            {% if cart.total >= site_settings.free_shipping_threshold|float %}
+                            <i class="fas fa-check-circle mr-1"></i>Free
+                            {% else %}
+                            {{ site_settings.currency_symbol }}{{ site_settings.shipping_cost }}
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="border-t border-gray-100 pt-3 md:pt-4 mt-3 md:mt-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-base md:text-lg font-bold text-gray-900">Total</span>
+                            <span id="total" class="text-xl md:text-2xl font-display font-bold text-primary-600">{{ site_settings.currency_symbol }}{% if cart.total >= site_settings.free_shipping_threshold|float %}{{ cart.total }}{% else %}{{ cart.total + site_settings.shipping_cost|float }}{% endif %}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <form action="{{ url_for('payment.checkout') }}" method="GET" class="mt-4 md:mt-6">
+                    <input type="hidden" name="coupon_code" id="applied-coupon" value="">
+                    <button type="submit" class="w-full bg-gradient-to-r from-primary-500 to-primary-600 text-white py-3 md:py-4 rounded-xl font-bold text-sm md:text-lg uppercase tracking-wide hover:from-primary-600 hover:to-primary-700 transition shadow-lg hover:shadow-primary-500/50 flex items-center justify-center">
+                        <i class="fas fa-lock mr-2 md:mr-3"></i>Proceed to Checkout
+                    </button>
+                </form>
+
+                <div class="mt-4 md:mt-6 flex items-center justify-center text-xs md:text-sm text-gray-500">
+                    <i class="fas fa-shield-alt mr-2 text-green-500"></i>
+                    Secure checkout with SSL encryption
+                </div>
+
+                <!-- Payment Methods -->
+                <div class="mt-4 md:mt-6 pt-4 md:pt-6 border-t border-gray-100">
+                    <p class="text-center text-xs text-gray-500 mb-2 md:mb-3">We Accept</p>
+                    <div class="flex justify-center items-center gap-2 md:gap-4">
+                        <img src="https://img.icons8.com/color/48/visa.png" alt="Visa" class="h-6 md:h-8 opacity-60 hover:opacity-100 transition">
+                        <img src="https://img.icons8.com/color/48/mastercard.png" alt="Mastercard" class="h-6 md:h-8 opacity-60 hover:opacity-100 transition">
+                        <img src="https://img.icons8.com/color/48/rupay.png" alt="RuPay" class="h-6 md:h-8 opacity-60 hover:opacity-100 transition">
+                        <img src="https://img.icons8.com/color/48/upi.png" alt="UPI" class="h-6 md:h-8 opacity-60 hover:opacity-100 transition">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <!-- Empty Cart -->
+    <div class="text-center py-12 md:py-20 bg-white rounded-2xl md:rounded-3xl shadow-xl border border-gray-100 max-w-2xl mx-auto animate-fade-in px-4">
+        <div class="w-24 h-24 md:w-32 md:h-32 bg-gradient-to-br from-gray-100 to-gray-200 rounded-full flex items-center justify-center mx-auto mb-6 md:mb-8">
+            <i class="fas fa-shopping-cart text-4xl md:text-5xl text-gray-400"></i>
+        </div>
+        <h2 class="text-2xl md:text-3xl font-display font-bold text-gray-800 mb-3 md:mb-4">Your Cart is Empty</h2>
+        <p class="text-gray-600 mb-6 md:mb-8 text-base md:text-lg max-w-md mx-auto">Looks like you haven't added anything to your cart yet. Start shopping to fill it up!</p>
+        <a href="{{ url_for('shop.index') }}" class="inline-flex items-center bg-gradient-to-r from-primary-500 to-primary-600 text-white px-8 md:px-10 py-3 md:py-4 rounded-full font-bold text-base md:text-lg uppercase tracking-wide hover:from-primary-600 hover:to-primary-700 transition shadow-lg hover:shadow-primary-500/50">
+            <i class="fas fa-shopping-bag mr-2 md:mr-3"></i>Start Shopping
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function applyCoupon() {
+    const code = document.getElementById('coupon-code').value.trim();
+    if (!code) return;
+
+    fetch('{{ url_for("cart.apply_coupon") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: 'coupon_code=' + encodeURIComponent(code)
+    })
+    .then(response => response.json())
+    .then(data => {
+        const msg = document.getElementById('coupon-message');
+        msg.classList.remove('hidden', 'text-green-600', 'text-red-600');
+        if (data.success) {
+            msg.classList.add('text-green-600');
+            msg.innerHTML = '<i class="fas fa-check-circle mr-1"></i>' + data.message;
+            document.getElementById('discount-row').style.display = 'flex';
+            document.getElementById('discount-amount').textContent = '-{{ site_settings.currency_symbol }}' + data.discount.toFixed(2);
+            document.getElementById('applied-coupon').value = data.coupon_code;
+        } else {
+            msg.classList.add('text-red-600');
+            msg.innerHTML = '<i class="fas fa-times-circle mr-1"></i>' + data.message;
+        }
+    });
+}
+</script>
+{% endblock %}

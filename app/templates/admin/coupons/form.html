@@ -1,0 +1,163 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}{{ 'Edit' if coupon else 'Create' }} Coupon{% endblock %}
+{% block page_title %}{{ 'Edit' if coupon else 'Create' }} Coupon{% endblock %}
+{% block page_subtitle %}{{ 'Update coupon settings' if coupon else 'Create a new discount code for your customers' }}{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl">
+    <form action="" method="POST" class="space-y-4 md:space-y-6">
+        <!-- Coupon Code Card -->
+        <div class="bg-white rounded-xl md:rounded-2xl shadow-lg border border-gray-100 content-card animate-fade-in">
+            <div class="p-4 md:p-6 border-b border-gray-100">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 md:w-10 md:h-10 bg-gradient-to-br from-green-500 to-green-600 rounded-lg md:rounded-xl flex items-center justify-center mr-3 md:mr-4 shadow-lg shadow-green-500/20">
+                        <i class="fas fa-ticket-alt text-white text-sm md:text-base"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-gray-800 text-base md:text-lg">Coupon Details</h3>
+                        <p class="text-gray-500 text-xs md:text-sm">Basic coupon information</p>
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 md:p-6 space-y-4 md:space-y-5">
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-1.5 md:mb-2 text-sm md:text-base">Coupon Code <span class="text-red-500">*</span></label>
+                    <input type="text" name="code" value="{{ coupon.code if coupon else '' }}" required class="input-styled w-full border-2 border-gray-200 rounded-lg md:rounded-xl px-3 md:px-4 py-2.5 md:py-3 focus:outline-none transition font-mono uppercase text-base md:text-lg tracking-wider" placeholder="SAVE20">
+                    <p class="text-xs md:text-sm text-gray-500 mt-1"><i class="fas fa-info-circle mr-1"></i>Code will be converted to uppercase automatically</p>
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-1.5 md:mb-2 text-sm md:text-base">Description</label>
+                    <input type="text" name="description" value="{{ coupon.description if coupon else '' }}" class="input-styled w-full border-2 border-gray-200 rounded-lg md:rounded-xl px-3 md:px-4 py-2.5 md:py-3 focus:outline-none transition text-sm md:text-base" placeholder="20% off on all orders">
+                </div>
+            </div>
+        </div>
+
+        <!-- Discount Settings Card -->
+        <div class="bg-white rounded-xl md:rounded-2xl shadow-lg border border-gray-100 content-card animate-fade-in" style="animation-delay: 0.1s;">
+            <div class="p-4 md:p-6 border-b border-gray-100">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 md:w-10 md:h-10 bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg md:rounded-xl flex items-center justify-center mr-3 md:mr-4 shadow-lg shadow-purple-500/20">
+                        <i class="fas fa-percent text-white text-sm md:text-base"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-gray-800 text-base md:text-lg">Discount Settings</h3>
+                        <p class="text-gray-500 text-xs md:text-sm">Configure discount type and value</p>
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 md:p-6 space-y-4 md:space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-5">
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-1.5 md:mb-2 text-sm md:text-base">Discount Type <span class="text-red-500">*</span></label>
+                        <select name="discount_type" class="input-styled w-full border-2 border-gray-200 rounded-lg md:rounded-xl px-3 md:px-4 py-2.5 md:py-3 focus:outline-none transition text-sm md:text-base">
+                            <option value="percentage" {% if not coupon or coupon.discount_type == 'percentage' %}selected{% endif %}>Percentage (%)</option>
+                            <option value="fixed" {% if coupon and coupon.discount_type == 'fixed' %}selected{% endif %}>Fixed Amount ({{ site_settings.currency_symbol }})</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-1.5 md:mb-2 text-sm md:text-base">Discount Value <span class="text-red-500">*</span></label>
+                        <input type="number" name="discount_value" value="{{ coupon.discount_value if coupon else '' }}" step="0.01" required class="input-styled w-full border-2 border-gray-200 rounded-lg md:rounded-xl px-3 md:px-4 py-2.5 md:py-3 focus:outline-none transition text-sm md:text-base" placeholder="20">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-5">
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-1.5 md:mb-2 text-sm md:text-base">Minimum Order Amount</label>
+                        <div class="flex items-center">
+                            <span class="bg-gray-100 px-3 md:px-4 py-2.5 md:py-3 border-2 border-r-0 border-gray-200 rounded-l-lg md:rounded-l-xl font-semibold text-gray-600 text-sm md:text-base">{{ site_settings.currency_symbol }}</span>
+                            <input type="number" name="min_order_amount" value="{{ coupon.min_order_amount if coupon else '' }}" step="0.01" class="input-styled flex-1 border-2 border-gray-200 rounded-r-lg md:rounded-r-xl px-3 md:px-4 py-2.5 md:py-3 focus:outline-none transition text-sm md:text-base" placeholder="500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-1.5 md:mb-2 text-sm md:text-base">Maximum Discount</label>
+                        <div class="flex items-center">
+                            <span class="bg-gray-100 px-3 md:px-4 py-2.5 md:py-3 border-2 border-r-0 border-gray-200 rounded-l-lg md:rounded-l-xl font-semibold text-gray-600 text-sm md:text-base">{{ site_settings.currency_symbol }}</span>
+                            <input type="number" name="max_discount" value="{{ coupon.max_discount if coupon else '' }}" step="0.01" class="input-styled flex-1 border-2 border-gray-200 rounded-r-lg md:rounded-r-xl px-3 md:px-4 py-2.5 md:py-3 focus:outline-none transition text-sm md:text-base" placeholder="100">
+                        </div>
+                        <p class="text-xs md:text-sm text-gray-500 mt-1">For percentage discounts only</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Usage Limits Card -->
+        <div class="bg-white rounded-xl md:rounded-2xl shadow-lg border border-gray-100 content-card animate-fade-in" style="animation-delay: 0.15s;">
+            <div class="p-4 md:p-6 border-b border-gray-100">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 md:w-10 md:h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg md:rounded-xl flex items-center justify-center mr-3 md:mr-4 shadow-lg shadow-blue-500/20">
+                        <i class="fas fa-users text-white text-sm md:text-base"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-gray-800 text-base md:text-lg">Usage Limits</h3>
+                        <p class="text-gray-500 text-xs md:text-sm">Control how the coupon can be used</p>
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 md:p-6 space-y-4 md:space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-5">
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-1.5 md:mb-2 text-sm md:text-base">
+                            <i class="fas fa-hashtag mr-2 text-gray-400"></i>Total Usage Limit
+                        </label>
+                        <input type="number" name="usage_limit" value="{{ coupon.usage_limit if coupon else '' }}" class="input-styled w-full border-2 border-gray-200 rounded-lg md:rounded-xl px-3 md:px-4 py-2.5 md:py-3 focus:outline-none transition text-sm md:text-base" placeholder="100">
+                        <p class="text-xs md:text-sm text-gray-500 mt-1">Leave empty for unlimited usage</p>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-1.5 md:mb-2 text-sm md:text-base">
+                            <i class="fas fa-user mr-2 text-gray-400"></i>Per User Limit
+                        </label>
+                        <input type="number" name="per_user_limit" value="{{ coupon.per_user_limit if coupon else 1 }}" class="input-styled w-full border-2 border-gray-200 rounded-lg md:rounded-xl px-3 md:px-4 py-2.5 md:py-3 focus:outline-none transition text-sm md:text-base" placeholder="1">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Validity Card -->
+        <div class="bg-white rounded-xl md:rounded-2xl shadow-lg border border-gray-100 content-card animate-fade-in" style="animation-delay: 0.2s;">
+            <div class="p-4 md:p-6 border-b border-gray-100">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 md:w-10 md:h-10 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg md:rounded-xl flex items-center justify-center mr-3 md:mr-4 shadow-lg shadow-orange-500/20">
+                        <i class="fas fa-calendar-alt text-white text-sm md:text-base"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-gray-800 text-base md:text-lg">Validity Period</h3>
+                        <p class="text-gray-500 text-xs md:text-sm">Set coupon expiration and status</p>
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 md:p-6 space-y-4 md:space-y-5">
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-1.5 md:mb-2 text-sm md:text-base">
+                        <i class="fas fa-calendar mr-2 text-gray-400"></i>Valid Until
+                    </label>
+                    <input type="date" name="valid_until" value="{{ coupon.valid_until.strftime('%Y-%m-%d') if coupon and coupon.valid_until else '' }}" class="input-styled w-full border-2 border-gray-200 rounded-lg md:rounded-xl px-3 md:px-4 py-2.5 md:py-3 focus:outline-none transition text-sm md:text-base">
+                    <p class="text-xs md:text-sm text-gray-500 mt-1">Leave empty for no expiration date</p>
+                </div>
+
+                <label class="flex items-center p-3 md:p-4 border-2 border-gray-200 rounded-lg md:rounded-xl cursor-pointer hover:border-green-500 transition group">
+                    <input type="checkbox" name="is_active" {% if not coupon or coupon.is_active %}checked{% endif %} class="rounded border-gray-300 text-green-600 focus:ring-green-500 w-4 h-4 md:w-5 md:h-5">
+                    <div class="ml-2.5 md:ml-3 flex-1 min-w-0">
+                        <span class="text-gray-700 font-semibold block text-sm md:text-base">Active</span>
+                        <span class="text-gray-500 text-xs md:text-sm">Enable this coupon for use</span>
+                    </div>
+                    <div class="ml-2 w-7 h-7 md:w-8 md:h-8 bg-green-100 rounded-lg flex items-center justify-center group-hover:bg-green-200 transition flex-shrink-0">
+                        <i class="fas fa-check text-green-600 text-xs md:text-sm"></i>
+                    </div>
+                </label>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-3 md:gap-4 animate-fade-in" style="animation-delay: 0.25s;">
+            <button type="submit" class="flex-1 btn-primary text-white py-3 md:py-4 rounded-lg md:rounded-xl font-bold text-sm md:text-lg flex items-center justify-center">
+                <i class="fas fa-save mr-2"></i>{{ 'Update' if coupon else 'Create' }} Coupon
+            </button>
+            <a href="{{ url_for('admin.coupons') }}" class="px-4 md:px-6 py-3 md:py-4 border-2 border-gray-200 rounded-lg md:rounded-xl hover:bg-gray-50 transition font-semibold text-gray-700 flex items-center justify-center text-sm md:text-base">
+                <i class="fas fa-times mr-2"></i>Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

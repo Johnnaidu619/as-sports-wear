@@ -1,0 +1,297 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Order #{{ order.order_number }}{% endblock %}
+{% block page_title %}Order #{{ order.order_number }}{% endblock %}
+{% block page_subtitle %}Placed on {{ order.created_at.strftime('%B %d, %Y at %I:%M %p') }}{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
+    <!-- Order Details -->
+    <div class="lg:col-span-2 space-y-4 md:space-y-6">
+        <!-- Order Status Banner -->
+        <div class="bg-white rounded-xl md:rounded-2xl shadow-lg border border-gray-100 p-4 md:p-6 content-card animate-fade-in">
+            <div class="flex flex-wrap justify-between items-center gap-3 md:gap-4">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-primary-500 to-primary-600 rounded-lg md:rounded-xl flex items-center justify-center mr-3 md:mr-4 shadow-lg shadow-primary-500/20">
+                        <i class="fas fa-receipt text-white text-sm md:text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base md:text-xl font-display font-bold text-gray-800">Order Details</h2>
+                        <p class="text-gray-500 text-xs md:text-sm">{{ order.items|length }} item(s) in this order</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <span class="px-3 md:px-4 py-1.5 md:py-2 rounded-lg md:rounded-xl font-bold text-[10px] md:text-sm uppercase tracking-wide
+                        {% if order.status == 'delivered' %}bg-green-100 text-green-700
+                        {% elif order.status == 'cancelled' %}bg-red-100 text-red-700
+                        {% elif order.status == 'shipped' %}bg-blue-100 text-blue-700
+                        {% elif order.status == 'processing' %}bg-purple-100 text-purple-700
+                        {% elif order.status == 'confirmed' %}bg-cyan-100 text-cyan-700
+                        {% else %}bg-yellow-100 text-yellow-700{% endif %}">
+                        {% if order.status == 'delivered' %}<i class="fas fa-check-circle mr-1"></i>
+                        {% elif order.status == 'cancelled' %}<i class="fas fa-times-circle mr-1"></i>
+                        {% elif order.status == 'shipped' %}<i class="fas fa-truck mr-1"></i>
+                        {% elif order.status == 'processing' %}<i class="fas fa-cog mr-1"></i>
+                        {% elif order.status == 'confirmed' %}<i class="fas fa-check mr-1"></i>
+                        {% else %}<i class="fas fa-clock mr-1"></i>{% endif %}
+                        {{ order.status|title }}
+                    </span>
+                    <span class="px-3 md:px-4 py-1.5 md:py-2 rounded-lg md:rounded-xl font-bold text-[10px] md:text-sm uppercase tracking-wide
+                        {% if order.payment_status == 'paid' %}bg-green-100 text-green-700
+                        {% elif order.payment_status == 'failed' %}bg-red-100 text-red-700
+                        {% else %}bg-yellow-100 text-yellow-700{% endif %}">
+                        {% if order.payment_status == 'paid' %}<i class="fas fa-check-circle mr-1"></i>{% endif %}
+                        {{ order.payment_status|title }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Items Card -->
+        <div class="bg-white rounded-xl md:rounded-2xl shadow-lg border border-gray-100 content-card animate-fade-in" style="animation-delay: 0.1s;">
+            <div class="p-4 md:p-6 border-b border-gray-100">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 md:w-10 md:h-10 bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg md:rounded-xl flex items-center justify-center mr-3 md:mr-4 shadow-lg shadow-purple-500/20">
+                        <i class="fas fa-box text-white text-sm md:text-base"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-gray-800 text-base md:text-lg">Order Items</h3>
+                </div>
+            </div>
+            <div class="divide-y divide-gray-100">
+                {% for item in order.items %}
+                <div class="p-4 md:p-6 hover:bg-gray-50/50 transition">
+                    <div class="flex items-start">
+                        <div class="w-16 h-16 md:w-20 md:h-20 bg-gray-100 rounded-lg md:rounded-xl overflow-hidden mr-3 md:mr-5 flex-shrink-0 border-2 border-gray-200">
+                            <img src="{{ item.product_image }}" alt="{{ item.product_name }}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="font-display font-bold text-gray-800 text-sm md:text-lg">{{ item.product_name }}</p>
+                            {% if item.size or item.color %}
+                            <div class="flex flex-wrap items-center gap-1 md:gap-2 mt-1">
+                                {% if item.size %}
+                                <span class="text-[10px] md:text-sm text-gray-600 bg-gray-100 px-1.5 md:px-2 py-0.5 md:py-1 rounded">Size: {{ item.size }}</span>
+                                {% endif %}
+                                {% if item.color %}
+                                <span class="text-[10px] md:text-sm text-gray-600 bg-gray-100 px-1.5 md:px-2 py-0.5 md:py-1 rounded">Color: {{ item.color }}</span>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                            <p class="text-gray-600 mt-1 md:mt-2 text-xs md:text-base">
+                                <span class="font-medium">Qty:</span> {{ item.quantity }} x {{ site_settings.currency_symbol }}{{ item.price }}
+                            </p>
+                        </div>
+                        <div class="text-right flex-shrink-0 ml-2 md:ml-4">
+                            <p class="text-base md:text-xl font-display font-bold text-primary-600">{{ site_settings.currency_symbol }}{{ item.subtotal }}</p>
+                        </div>
+                    </div>
+                    {% if item.custom_field_values %}
+                    <div class="mt-3 md:mt-4 ml-0 md:ml-25 pl-3 md:pl-4 border-l-2 md:border-l-3 border-primary-400 bg-primary-50 rounded-r-lg md:rounded-r-xl p-3 md:p-4">
+                        <p class="text-xs md:text-sm font-semibold text-primary-800 mb-2 md:mb-3 flex items-center">
+                            <i class="fas fa-paint-brush mr-2"></i>Customer Customizations
+                        </p>
+                        <div class="space-y-1.5 md:space-y-2">
+                            {% for field_value in item.custom_field_values %}
+                            <div class="text-xs md:text-sm flex items-start">
+                                <span class="text-gray-600 font-medium min-w-max">{{ field_value.field_name }}:</span>
+                                {% if field_value.field_type == 'image' %}
+                                <a href="{{ field_value.value }}" target="_blank" class="ml-2 inline-block">
+                                    <img src="{{ field_value.value }}" alt="{{ field_value.field_name }}" class="w-12 h-12 md:w-16 md:h-16 object-cover rounded-lg border-2 border-primary-200 hover:border-primary-400 transition">
+                                </a>
+                                {% else %}
+                                <span class="text-gray-800 ml-2 font-medium">{{ field_value.value }}</span>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Summary Card -->
+        <div class="bg-white rounded-xl md:rounded-2xl shadow-lg border border-gray-100 content-card animate-fade-in" style="animation-delay: 0.15s;">
+            <div class="p-4 md:p-6 border-b border-gray-100">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 md:w-10 md:h-10 bg-gradient-to-br from-green-500 to-green-600 rounded-lg md:rounded-xl flex items-center justify-center mr-3 md:mr-4 shadow-lg shadow-green-500/20">
+                        <i class="fas fa-calculator text-white text-sm md:text-base"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-gray-800 text-base md:text-lg">Order Summary</h3>
+                </div>
+            </div>
+            <div class="p-4 md:p-6">
+                <div class="space-y-3 md:space-y-4 text-gray-600 text-sm md:text-base">
+                    <div class="flex justify-between items-center">
+                        <span class="flex items-center"><i class="fas fa-box text-gray-400 mr-2"></i>Subtotal</span>
+                        <span class="font-semibold text-gray-800">{{ site_settings.currency_symbol }}{{ order.subtotal }}</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="flex items-center"><i class="fas fa-truck text-gray-400 mr-2"></i>Shipping</span>
+                        <span class="font-semibold text-gray-800">{{ site_settings.currency_symbol }}{{ order.shipping_cost }}</span>
+                    </div>
+                    {% if order.discount %}
+                    <div class="flex justify-between items-center text-green-600">
+                        <span class="flex items-center"><i class="fas fa-percent mr-2"></i>Discount{% if order.coupon_code %} ({{ order.coupon_code }}){% endif %}</span>
+                        <span class="font-semibold">-{{ site_settings.currency_symbol }}{{ order.discount }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="border-t border-gray-200 pt-3 md:pt-4 mt-3 md:mt-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-base md:text-lg font-bold text-gray-900">Total</span>
+                            <span class="text-xl md:text-2xl font-display font-bold text-primary-600">{{ site_settings.currency_symbol }}{{ order.total }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Info Card -->
+        <div class="bg-white rounded-xl md:rounded-2xl shadow-lg border border-gray-100 content-card animate-fade-in" style="animation-delay: 0.2s;">
+            <div class="p-4 md:p-6 border-b border-gray-100">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 md:w-10 md:h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg md:rounded-xl flex items-center justify-center mr-3 md:mr-4 shadow-lg shadow-blue-500/20">
+                        <i class="fas fa-credit-card text-white text-sm md:text-base"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-gray-800 text-base md:text-lg">Payment Information</h3>
+                </div>
+            </div>
+            <div class="p-4 md:p-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-6">
+                    <div class="bg-gray-50 rounded-lg md:rounded-xl p-3 md:p-4">
+                        <p class="text-gray-500 text-xs md:text-sm mb-1">Payment Method</p>
+                        <p class="font-semibold text-gray-800 capitalize text-sm md:text-base">{{ order.payment_method }}</p>
+                    </div>
+                    {% if order.razorpay_payment_id %}
+                    <div class="bg-gray-50 rounded-lg md:rounded-xl p-3 md:p-4">
+                        <p class="text-gray-500 text-xs md:text-sm mb-1">Razorpay Payment ID</p>
+                        <p class="font-semibold text-gray-800 font-mono text-xs md:text-sm break-all">{{ order.razorpay_payment_id }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="lg:col-span-1 space-y-4 md:space-y-6">
+        <!-- Update Status Card -->
+        <div class="bg-white rounded-xl md:rounded-2xl shadow-lg border border-gray-100 content-card animate-fade-in" style="animation-delay: 0.25s;">
+            <div class="p-4 md:p-6 border-b border-gray-100">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 md:w-10 md:h-10 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg md:rounded-xl flex items-center justify-center mr-3 shadow-lg shadow-orange-500/20">
+                        <i class="fas fa-edit text-white text-sm md:text-base"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-gray-800 text-base md:text-lg">Update Order</h3>
+                </div>
+            </div>
+            <div class="p-4 md:p-6">
+                <form action="{{ url_for('admin.order_update', order_id=order.id) }}" method="POST" class="space-y-4 md:space-y-5">
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-1.5 md:mb-2 text-sm md:text-base">Order Status</label>
+                        <select name="status" class="input-styled w-full border-2 border-gray-200 rounded-lg md:rounded-xl px-3 md:px-4 py-2.5 md:py-3 focus:outline-none transition text-sm md:text-base">
+                            <option value="pending" {% if order.status == 'pending' %}selected{% endif %}>Pending</option>
+                            <option value="confirmed" {% if order.status == 'confirmed' %}selected{% endif %}>Confirmed</option>
+                            <option value="processing" {% if order.status == 'processing' %}selected{% endif %}>Processing</option>
+                            <option value="shipped" {% if order.status == 'shipped' %}selected{% endif %}>Shipped</option>
+                            <option value="delivered" {% if order.status == 'delivered' %}selected{% endif %}>Delivered</option>
+                            <option value="cancelled" {% if order.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-1.5 md:mb-2 text-sm md:text-base">
+                            <i class="fas fa-truck mr-2 text-gray-400"></i>Tracking Number
+                        </label>
+                        <input type="text" name="tracking_number" value="{{ order.tracking_number or '' }}" class="input-styled w-full border-2 border-gray-200 rounded-lg md:rounded-xl px-3 md:px-4 py-2.5 md:py-3 focus:outline-none transition text-sm md:text-base" placeholder="Enter tracking number">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-1.5 md:mb-2 text-sm md:text-base">
+                            <i class="fas fa-sticky-note mr-2 text-gray-400"></i>Notes
+                        </label>
+                        <textarea name="notes" rows="3" class="input-styled w-full border-2 border-gray-200 rounded-lg md:rounded-xl px-3 md:px-4 py-2.5 md:py-3 focus:outline-none transition text-sm md:text-base" placeholder="Internal notes...">{{ order.notes or '' }}</textarea>
+                    </div>
+                    <button type="submit" class="w-full btn-primary text-white py-3 md:py-4 rounded-lg md:rounded-xl font-bold flex items-center justify-center text-sm md:text-base">
+                        <i class="fas fa-save mr-2"></i>Update Order
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Customer Card -->
+        <div class="bg-white rounded-xl md:rounded-2xl shadow-lg border border-gray-100 content-card animate-fade-in" style="animation-delay: 0.3s;">
+            <div class="p-4 md:p-6 border-b border-gray-100">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 md:w-10 md:h-10 bg-gradient-to-br from-cyan-500 to-cyan-600 rounded-lg md:rounded-xl flex items-center justify-center mr-3 shadow-lg shadow-cyan-500/20">
+                        <i class="fas fa-user text-white text-sm md:text-base"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-gray-800 text-base md:text-lg">Customer</h3>
+                </div>
+            </div>
+            <div class="p-4 md:p-6">
+                {% if order._user_ref %}
+                <div class="flex items-center mb-3 md:mb-4">
+                    <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-gray-400 to-gray-500 rounded-lg md:rounded-xl flex items-center justify-center mr-3 md:mr-4">
+                        <i class="fas fa-user text-white text-sm md:text-base"></i>
+                    </div>
+                    <div>
+                        <p class="font-semibold text-gray-800 text-sm md:text-base">{{ order._user_ref.full_name }}</p>
+                        <p class="text-gray-500 text-xs md:text-sm">Customer</p>
+                    </div>
+                </div>
+                <div class="space-y-1.5 md:space-y-2 text-xs md:text-sm">
+                    <p class="flex items-center text-gray-600">
+                        <i class="fas fa-envelope text-gray-400 mr-2 md:mr-3 w-4 md:w-5"></i><span class="truncate">{{ order._user_ref.email }}</span>
+                    </p>
+                    {% if order._user_ref.phone %}
+                    <p class="flex items-center text-gray-600">
+                        <i class="fas fa-phone text-gray-400 mr-2 md:mr-3 w-4 md:w-5"></i>{{ order._user_ref.phone }}
+                    </p>
+                    {% endif %}
+                </div>
+                {% else %}
+                <div class="text-center py-3 md:py-4">
+                    <div class="w-10 h-10 md:w-12 md:h-12 bg-gray-100 rounded-lg md:rounded-xl flex items-center justify-center mx-auto mb-2 md:mb-3">
+                        <i class="fas fa-user-slash text-gray-400 text-sm md:text-base"></i>
+                    </div>
+                    <p class="text-gray-500 font-medium text-sm md:text-base">Guest Checkout</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Shipping Address Card -->
+        {% if order.shipping_address %}
+        <div class="bg-white rounded-xl md:rounded-2xl shadow-lg border border-gray-100 content-card animate-fade-in" style="animation-delay: 0.35s;">
+            <div class="p-4 md:p-6 border-b border-gray-100">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 md:w-10 md:h-10 bg-gradient-to-br from-pink-500 to-pink-600 rounded-lg md:rounded-xl flex items-center justify-center mr-3 shadow-lg shadow-pink-500/20">
+                        <i class="fas fa-map-marker-alt text-white text-sm md:text-base"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-gray-800 text-base md:text-lg">Shipping Address</h3>
+                </div>
+            </div>
+            <div class="p-4 md:p-6">
+                <div class="text-gray-600 space-y-1 text-sm md:text-base">
+                    <p class="font-semibold text-gray-800 text-base md:text-lg">{{ order.shipping_address.full_name }}</p>
+                    <p class="flex items-center text-xs md:text-sm"><i class="fas fa-phone text-gray-400 mr-2"></i>{{ order.shipping_address.phone }}</p>
+                    <div class="mt-2 md:mt-3 pt-2 md:pt-3 border-t border-gray-100 text-xs md:text-sm">
+                        <p>{{ order.shipping_address.address_line1 }}</p>
+                        {% if order.shipping_address.address_line2 %}
+                        <p>{{ order.shipping_address.address_line2 }}</p>
+                        {% endif %}
+                        <p class="font-medium text-gray-700">{{ order.shipping_address.city }}, {{ order.shipping_address.state }}</p>
+                        <p class="font-medium text-gray-700">{{ order.shipping_address.pincode }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Back Button -->
+        <a href="{{ url_for('admin.orders') }}" class="flex items-center justify-center w-full bg-gray-100 text-gray-700 px-4 md:px-6 py-3 md:py-4 rounded-lg md:rounded-xl font-semibold hover:bg-gray-200 transition group animate-fade-in text-sm md:text-base" style="animation-delay: 0.4s;">
+            <i class="fas fa-arrow-left mr-2 group-hover:-translate-x-1 transition-transform"></i>
+            Back to Orders
+        </a>
+    </div>
+</div>
+{% endblock %}
