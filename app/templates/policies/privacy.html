@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+
+{% block title %}Privacy Policy - {{ site_settings.site_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-gradient {
+        background: linear-gradient(135deg, #111827 0%, #1f2937 50%, #111827 100%);
+    }
+    .policy-section {
+        transition: all 0.3s ease;
+    }
+    .policy-section:hover {
+        transform: translateX(4px);
+    }
+    @keyframes slideInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-slide-up { animation: slideInUp 0.6s ease forwards; }
+    .delay-100 { animation-delay: 0.1s; }
+    .delay-200 { animation-delay: 0.2s; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-gradient relative overflow-hidden py-12 md:py-20">
+    <div class="absolute inset-0 overflow-hidden">
+        <div class="absolute top-10 left-5 md:top-20 md:left-10 w-40 md:w-72 h-40 md:h-72 bg-primary-500/10 rounded-full blur-3xl animate-pulse"></div>
+        <div class="absolute bottom-10 right-5 md:bottom-20 md:right-10 w-48 md:w-96 h-48 md:h-96 bg-accent-500/10 rounded-full blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="text-center">
+            <div class="inline-flex items-center bg-primary-500/20 text-primary-400 px-3 md:px-4 py-1.5 md:py-2 rounded-full text-xs md:text-sm font-semibold mb-4 md:mb-6 animate-slide-up">
+                <i class="fas fa-shield-alt mr-2"></i>
+                Your Privacy Matters
+            </div>
+            <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-display font-bold text-white mb-4 md:mb-6 leading-tight animate-slide-up delay-100">
+                Privacy <span class="gradient-text">Policy</span>
+            </h1>
+            <p class="text-base md:text-lg text-gray-400 max-w-2xl mx-auto animate-slide-up delay-200">
+                Last updated: {{ now().strftime('%B %d, %Y') if now is defined else 'January 2026' }}
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- Policy Content -->
+<section class="py-12 md:py-20 bg-gray-50">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-white rounded-2xl md:rounded-3xl shadow-xl p-6 md:p-10 lg:p-12">
+
+            <!-- Introduction -->
+            <div class="policy-section mb-8 md:mb-10 pb-8 border-b border-gray-100">
+                <div class="flex items-center mb-4">
+                    <div class="w-10 h-10 md:w-12 md:h-12 bg-primary-100 rounded-xl flex items-center justify-center mr-4">
+                        <i class="fas fa-info-circle text-primary-600 text-lg md:text-xl"></i>
+                    </div>
+                    <h2 class="text-xl md:text-2xl font-display font-bold text-gray-900">Introduction</h2>
+                </div>
+                <p class="text-gray-600 text-sm md:text-base leading-relaxed">
+                    At {{ site_settings.site_name }}, we are committed to protecting your privacy and ensuring the security of your personal information. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you visit our website or make a purchase.
+                </p>
+            </div>
+
+            <!-- Information We Collect -->
+            <div class="policy-section mb-8 md:mb-10 pb-8 border-b border-gray-100">
+                <div class="flex items-center mb-4">
+                    <div class="w-10 h-10 md:w-12 md:h-12 bg-blue-100 rounded-xl flex items-center justify-center mr-4">
+                        <i class="fas fa-database text-blue-600 text-lg md:text-xl"></i>
+                    </div>
+                    <h2 class="text-xl md:text-2xl font-display font-bold text-gray-900">Information We Collect</h2>
+                </div>
+                <div class="space-y-4 text-gray-600 text-sm md:text-base">
+                    <p class="font-semibold text-gray-800">Personal Information:</p>
+                    <ul class="list-disc list-inside space-y-2 ml-4">
+                        <li>Name, email address, and phone number</li>
+                        <li>Billing and shipping addresses</li>
+                        <li>Payment information (processed securely through payment gateways)</li>
+                        <li>Order history and preferences</li>
+                    </ul>
+                    <p class="font-semibold text-gray-800 mt-4">Automatically Collected Information:</p>
+                    <ul class="list-disc list-inside space-y-2 ml-4">
+                        <li>IP address and browser type</li>
+                        <li>Device information and operating system</li>
+                        <li>Pages visited and time spent on our website</li>
+                        <li>Cookies and similar tracking technologies</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- How We Use Your Information -->
+            <div class="policy-section mb-8 md:mb-10 pb-8 border-b border-gray-100">
+                <div class="flex items-center mb-4">
+                    <div class="w-10 h-10 md:w-12 md:h-12 bg-green-100 rounded-xl flex items-center justify-center mr-4">
+                        <i class="fas fa-cogs text-green-600 text-lg md:text-xl"></i>
+                    </div>
+                    <h2 class="text-xl md:text-2xl font-display font-bold text-gray-900">How We Use Your Information</h2>
+                </div>
+                <ul class="space-y-3 text-gray-600 text-sm md:text-base">
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-green-500 mr-3 mt-1"></i>
+                        <span>Process and fulfill your orders</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-green-500 mr-3 mt-1"></i>
+                        <span>Send order confirmations and shipping updates</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-green-500 mr-3 mt-1"></i>
+                        <span>Respond to your inquiries and provide customer support</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-green-500 mr-3 mt-1"></i>
+                        <span>Improve our website and services</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-green-500 mr-3 mt-1"></i>
+                        <span>Send promotional communications (with your consent)</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-green-500 mr-3 mt-1"></i>
+                        <span>Prevent fraud and enhance security</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Data Protection -->
+            <div class="policy-section mb-8 md:mb-10 pb-8 border-b border-gray-100">
+                <div class="flex items-center mb-4">
+                    <div class="w-10 h-10 md:w-12 md:h-12 bg-purple-100 rounded-xl flex items-center justify-center mr-4">
+                        <i class="fas fa-lock text-purple-600 text-lg md:text-xl"></i>
+                    </div>
+                    <h2 class="text-xl md:text-2xl font-display font-bold text-gray-900">Data Protection</h2>
+                </div>
+                <p class="text-gray-600 text-sm md:text-base leading-relaxed">
+                    We implement appropriate technical and organizational security measures to protect your personal information against unauthorized access, alteration, disclosure, or destruction. This includes SSL encryption, secure payment processing, and regular security audits.
+                </p>
+            </div>
+
+            <!-- Third-Party Sharing -->
+            <div class="policy-section mb-8 md:mb-10 pb-8 border-b border-gray-100">
+                <div class="flex items-center mb-4">
+                    <div class="w-10 h-10 md:w-12 md:h-12 bg-orange-100 rounded-xl flex items-center justify-center mr-4">
+                        <i class="fas fa-share-alt text-orange-600 text-lg md:text-xl"></i>
+                    </div>
+                    <h2 class="text-xl md:text-2xl font-display font-bold text-gray-900">Third-Party Sharing</h2>
+                </div>
+                <p class="text-gray-600 text-sm md:text-base leading-relaxed mb-4">
+                    We do not sell, trade, or rent your personal information to third parties. We may share your information only with:
+                </p>
+                <ul class="list-disc list-inside space-y-2 text-gray-600 text-sm md:text-base ml-4">
+                    <li>Payment processors for transaction processing</li>
+                    <li>Shipping partners for order delivery</li>
+                    <li>Service providers who assist our operations</li>
+                    <li>Legal authorities when required by law</li>
+                </ul>
+            </div>
+
+            <!-- Your Rights -->
+            <div class="policy-section mb-8 md:mb-10 pb-8 border-b border-gray-100">
+                <div class="flex items-center mb-4">
+                    <div class="w-10 h-10 md:w-12 md:h-12 bg-teal-100 rounded-xl flex items-center justify-center mr-4">
+                        <i class="fas fa-user-shield text-teal-600 text-lg md:text-xl"></i>
+                    </div>
+                    <h2 class="text-xl md:text-2xl font-display font-bold text-gray-900">Your Rights</h2>
+                </div>
+                <ul class="space-y-3 text-gray-600 text-sm md:text-base">
+                    <li class="flex items-start">
+                        <i class="fas fa-arrow-right text-primary-500 mr-3 mt-1"></i>
+                        <span>Access and review your personal information</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-arrow-right text-primary-500 mr-3 mt-1"></i>
+                        <span>Request correction of inaccurate data</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-arrow-right text-primary-500 mr-3 mt-1"></i>
+                        <span>Request deletion of your personal information</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-arrow-right text-primary-500 mr-3 mt-1"></i>
+                        <span>Opt-out of marketing communications</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Contact Us -->
+            <div class="policy-section">
+                <div class="flex items-center mb-4">
+                    <div class="w-10 h-10 md:w-12 md:h-12 bg-red-100 rounded-xl flex items-center justify-center mr-4">
+                        <i class="fas fa-envelope text-red-600 text-lg md:text-xl"></i>
+                    </div>
+                    <h2 class="text-xl md:text-2xl font-display font-bold text-gray-900">Contact Us</h2>
+                </div>
+                <p class="text-gray-600 text-sm md:text-base leading-relaxed mb-4">
+                    If you have any questions about this Privacy Policy or our data practices, please contact us:
+                </p>
+                <div class="bg-gray-50 rounded-xl p-4 md:p-6">
+                    <p class="text-gray-700 text-sm md:text-base">
+                        <strong>Email:</strong> {{ site_settings.contact_email }}<br>
+                        <strong>Phone:</strong> {{ site_settings.contact_phone }}<br>
+                        <strong>Address:</strong> {{ site_settings.address }}
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+
+{% block title %}Shipping Policy - {{ site_settings.site_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-gradient {
+        background: linear-gradient(135deg, #111827 0%, #1f2937 50%, #111827 100%);
+    }
+    .policy-section {
+        transition: all 0.3s ease;
+    }
+    .policy-section:hover {
+        transform: translateX(4px);
+    }
+    @keyframes slideInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-slide-up { animation: slideInUp 0.6s ease forwards; }
+    .delay-100 { animation-delay: 0.1s; }
+    .delay-200 { animation-delay: 0.2s; }
+    .shipping-card {
+        transition: all 0.3s ease;
+    }
+    .shipping-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.15);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-gradient relative overflow-hidden py-12 md:py-20">
+    <div class="absolute inset-0 overflow-hidden">
+        <div class="absolute top-10 left-5 md:top-20 md:left-10 w-40 md:w-72 h-40 md:h-72 bg-primary-500/10 rounded-full blur-3xl animate-pulse"></div>
+        <div class="absolute bottom-10 right-5 md:bottom-20 md:right-10 w-48 md:w-96 h-48 md:h-96 bg-accent-500/10 rounded-full blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="text-center">
+            <div class="inline-flex items-center bg-blue-500/20 text-blue-400 px-3 md:px-4 py-1.5 md:py-2 rounded-full text-xs md:text-sm font-semibold mb-4 md:mb-6 animate-slide-up">
+                <i class="fas fa-truck mr-2"></i>
+                Fast & Reliable Delivery
+            </div>
+            <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-display font-bold text-white mb-4 md:mb-6 leading-tight animate-slide-up delay-100">
+                Shipping <span class="gradient-text">Policy</span>
+            </h1>
+            <p class="text-base md:text-lg text-gray-400 max-w-2xl mx-auto animate-slide-up delay-200">
+                We deliver across India with care and speed
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- Shipping Options Cards -->
+<section class="py-12 md:py-16 bg-white">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid md:grid-cols-3 gap-6 md:gap-8">
+            <!-- Standard Shipping -->
+            <div class="shipping-card bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-6 md:p-8 border border-gray-200">
+                <div class="w-14 h-14 md:w-16 md:h-16 bg-blue-100 rounded-2xl flex items-center justify-center mb-4 md:mb-6">
+                    <i class="fas fa-box text-blue-600 text-2xl md:text-3xl"></i>
+                </div>
+                <h3 class="text-xl md:text-2xl font-display font-bold text-gray-900 mb-2">Standard Shipping</h3>
+                <p class="text-3xl md:text-4xl font-bold text-primary-600 mb-2">5-7 Days</p>
+                <p class="text-gray-600 text-sm md:text-base">Free on orders above {{ site_settings.currency_symbol }}999</p>
+            </div>
+
+            <!-- Express Shipping -->
+            <div class="shipping-card bg-gradient-to-br from-primary-50 to-primary-100 rounded-2xl p-6 md:p-8 border border-primary-200">
+                <div class="w-14 h-14 md:w-16 md:h-16 bg-primary-200 rounded-2xl flex items-center justify-center mb-4 md:mb-6">
+                    <i class="fas fa-shipping-fast text-primary-600 text-2xl md:text-3xl"></i>
+                </div>
+                <h3 class="text-xl md:text-2xl font-display font-bold text-gray-900 mb-2">Express Shipping</h3>
+                <p class="text-3xl md:text-4xl font-bold text-primary-600 mb-2">2-3 Days</p>
+                <p class="text-gray-600 text-sm md:text-base">Available for select locations</p>
+            </div>
+
+            <!-- Same Day Delivery -->
+            <div class="shipping-card bg-gradient-to-br from-green-50 to-green-100 rounded-2xl p-6 md:p-8 border border-green-200">
+                <div class="w-14 h-14 md:w-16 md:h-16 bg-green-200 rounded-2xl flex items-center justify-center mb-4 md:mb-6">
+                    <i class="fas fa-bolt text-green-600 text-2xl md:text-3xl"></i>
+                </div>
+                <h3 class="text-xl md:text-2xl font-display font-bold text-gray-900 mb-2">Same Day Delivery</h3>
+                <p class="text-3xl md:text-4xl font-bold text-green-600 mb-2">Same Day</p>
+                <p class="text-gray-600 text-sm md:text-base">Select cities only (order before 12 PM)</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Policy Content -->
+<section class="py-12 md:py-20 bg-gray-50">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-white rounded-2xl md:rounded-3xl shadow-xl p-6 md:p-10 lg:p-12">
+
+            <!-- Delivery Areas -->
+            <div class="policy-section mb-8 md:mb-10 pb-8 border-b border-gray-100">
+                <div class="flex items-center mb-4">
+                    <div class="w-10 h-10 md:w-12 md:h-12 bg-blue-100 rounded-xl flex items-center justify-center mr-4">
+                        <i class="fas fa-map-marker-alt text-blue-600 text-lg md:text-xl"></i>
+                    </div>
+                    <h2 class="text-xl md:text-2xl font-display font-bold text-gray-900">Delivery Areas</h2>
+                </div>
+                <p class="text-gray-600 text-sm md:text-base leading-relaxed mb-4">
+                    We currently deliver across all major cities and towns in India. Delivery times may vary based on your location:
+                </p>
+                <ul class="space-y-3 text-gray-600 text-sm md:text-base">
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-green-500 mr-3 mt-1"></i>
+                        <span><strong>Metro Cities:</strong> Delhi, Mumbai, Bangalore, Chennai, Kolkata, Hyderabad - 2-5 business days</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-green-500 mr-3 mt-1"></i>
+                        <span><strong>Tier 2 Cities:</strong> Pune, Ahmedabad, Jaipur, Lucknow, etc. - 4-7 business days</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-check text-green-500 mr-3 mt-1"></i>
+                        <span><strong>Other Areas:</strong> 7-10 business days depending on accessibility</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Shipping Charges -->
+            <div class="policy-section mb-8 md:mb-10 pb-8 border-b border-gray-100">
+                <div class="flex items-center mb-4">
+                    <div class="w-10 h-10 md:w-12 md:h-12 bg-green-100 rounded-xl flex items-center justify-center mr-4">
+                        <i class="fas fa-rupee-sign text-green-600 text-lg md:text-xl"></i>
+                    </div>
+                    <h2 class="text-xl md:text-2xl font-display font-bold text-gray-900">Shipping Charges</h2>
+                </div>
+                <div class="bg-gray-50 rounded-xl p-4 md:p-6 mb-4">
+                    <table class="w-full text-sm md:text-base">
+                        <thead>
+                            <tr class="border-b border-gray-200">
+                                <th class="text-left py-2 text-gray-700 font-semibold">Order Value</th>
+                                <th class="text-right py-2 text-gray-700 font-semibold">Shipping Cost</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="border-b border-gray-100">
+                                <td class="py-3 text-gray-600">Below {{ site_settings.currency_symbol }}499</td>
+                                <td class="text-right py-3 text-gray-800 font-medium">{{ site_settings.currency_symbol }}79</td>
+                            </tr>
+                            <tr class="border-b border-gray-100">
+                                <td class="py-3 text-gray-600">{{ site_settings.currency_symbol }}499 - {{ site_settings.currency_symbol }}999</td>
+                                <td class="text-right py-3 text-gray-800 font-medium">{{ site_settings.currency_symbol }}49</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 text-gray-600">Above {{ site_settings.currency_symbol }}999</td>
+                                <td class="text-right py-3 text-green-600 font-bold">FREE</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-gray-500 text-xs md:text-sm">
+                    * Express and same-day shipping may incur additional charges
+                </p>
+            </div>
+
+            <!-- Order Processing -->
+            <div class="policy-section mb-8 md:mb-10 pb-8 border-b border-gray-100">
+                <div class="flex items-center mb-4">
+                    <div class="w-10 h-10 md:w-12 md:h-12 bg-purple-100 rounded-xl flex items-center justify-center mr-4">
+                        <i class="fas fa-clock text-purple-600 text-lg md:text-xl"></i>
+                    </div>
+                    <h2 class="text-xl md:text-2xl font-display font-bold text-gray-900">Order Processing</h2>
+                </div>
+                <ul class="space-y-3 text-gray-600 text-sm md:text-base">
+                    <li class="flex items-start">
+                        <i class="fas fa-arrow-right text-primary-500 mr-3 mt-1"></i>
+                        <span>Orders are processed within 1-2 business days</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-arrow-right text-primary-500 mr-3 mt-1"></i>
+                        <span>Orders placed after 2 PM will be processed the next business day</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-arrow-right text-primary-500 mr-3 mt-1"></i>
+                        <span>Orders placed on weekends or holidays will be processed on the next business day</span>
+                    </li>
+                    <li class="flex items-start">
+                        <i class="fas fa-arrow-right text-primary-500 mr-3 mt-1"></i>
+                        <span>You will receive a tracking number via email once your order ships</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Tracking Your Order -->
+            <div class="policy-section mb-8 md:mb-10 pb-8 border-b border-gray-100">
+                <div class="flex items-center mb-4">
+                    <div class="w-10 h-10 md:w-12 md:h-12 bg-orange-100 rounded-xl flex items-center justify-center mr-4">
+                        <i class="fas fa-search-location text-orange-600 text-lg md:text-xl"></i>
+                    </div>
+                    <h2 class="text-xl md:text-2xl font-display font-bold text-gray-900">Tracking Your Order</h2>
+                </div>
+                <p class="text-gray-600 text-sm md:text-base leading-relaxed">
+                    Once your order is shipped, you will receive an email and SMS with your tracking number. You can track your order status through your account dashboard or by visiting the courier partner's website. If you have any questions about your shipment, please contact our customer support team.
+                </p>
+            </div>
+
+            <!-- Delivery Attempts -->
+            <div class="policy-section mb-8 md:mb-10 pb-8 border-b border-gray-100">
+                <div class="flex items-center mb-4">
+                    <div class="w-10 h-10 md:w-12 md:h-12 bg-teal-100 rounded-xl flex items-center justify-center mr-4">
+                        <i class="fas fa-home text-teal-600 text-lg md:text-xl"></i>
+                    </div>
+                    <h2 class="text-xl md:text-2xl font-display font-bold text-gray-900">Delivery Attempts</h2>
+                </div>
+                <p class="text-gray-600 text-sm md:text-base leading-relaxed mb-4">
+                    Our courier partners will make up to 3 delivery attempts. If delivery is unsuccessful after 3 attempts:
+                </p>
+                <ul class="list-disc list-inside space-y-2 text-gray-600 text-sm md:text-base ml-4">
+                    <li>The package will be returned to our warehouse</li>
+                    <li>We will contact you to arrange redelivery</li>
+                    <li>Additional shipping charges may apply for redelivery</li>
+                </ul>
+            </div>
+
+            <!-- Contact Us -->
+            <div class="policy-section">
+                <div class="flex items-center mb-4">
+                    <div class="w-10 h-10 md:w-12 md:h-12 bg-gray-100 rounded-xl flex items-center justify-center mr-4">
+                        <i class="fas fa-headset text-gray-600 text-lg md:text-xl"></i>
+                    </div>
+                    <h2 class="text-xl md:text-2xl font-display font-bold text-gray-900">Need Help?</h2>
+                </div>
+                <p class="text-gray-600 text-sm md:text-base leading-relaxed mb-4">
+                    If you have any questions about shipping or delivery, please contact us:
+                </p>
+                <div class="bg-gray-50 rounded-xl p-4 md:p-6">
+                    <p class="text-gray-700 text-sm md:text-base">
+                        <strong>Email:</strong> {{ site_settings.contact_email }}<br>
+                        <strong>Phone:</strong> {{ site_settings.contact_phone }}<br>
+                        <strong>Address:</strong> {{ site_settings.address }}
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+{% endblock %}

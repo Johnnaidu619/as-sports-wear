@@ -1,0 +1,148 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Contact Submissions{% endblock %}
+{% block page_title %}Contact Submissions{% endblock %}
+{% block page_subtitle %}View and manage customer inquiries{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-xl md:rounded-2xl shadow-lg border border-gray-100 content-card animate-fade-in">
+    <!-- Filters -->
+    <div class="p-4 md:p-6 border-b border-gray-100">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <select onchange="window.location.href='?status='+this.value" class="border-2 border-gray-200 rounded-lg md:rounded-xl px-3 md:px-4 py-2.5 md:py-3 focus:outline-none focus:border-primary-500 transition text-sm md:text-base flex-1 sm:flex-none">
+                <option value="">All Messages</option>
+                <option value="unread" {% if request.args.get('status') == 'unread' %}selected{% endif %}>Unread</option>
+                <option value="read" {% if request.args.get('status') == 'read' %}selected{% endif %}>Read</option>
+                <option value="resolved" {% if request.args.get('status') == 'resolved' %}selected{% endif %}>Resolved</option>
+            </select>
+            <span class="bg-gray-100 text-gray-700 px-3 md:px-4 py-2.5 md:py-3 rounded-lg md:rounded-xl font-semibold text-sm md:text-base text-center">
+                <i class="fas fa-envelope mr-2"></i>{{ total }} messages
+            </span>
+            {% if unread_count > 0 %}
+            <span class="bg-red-100 text-red-700 px-3 md:px-4 py-2.5 md:py-3 rounded-lg md:rounded-xl font-semibold text-sm md:text-base text-center">
+                <i class="fas fa-envelope-open mr-2"></i>{{ unread_count }} unread
+            </span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="w-full mobile-card-view md:table">
+            <thead class="bg-gray-50/50 hidden md:table-header-group">
+                <tr>
+                    <th class="px-4 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Sender</th>
+                    <th class="px-4 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Subject</th>
+                    <th class="px-4 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider hidden lg:table-cell">Message</th>
+                    <th class="px-4 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
+                    <th class="px-4 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider hidden lg:table-cell">Date</th>
+                    <th class="px-4 md:px-6 py-3 md:py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100 md:divide-y-0">
+                {% for submission in submissions %}
+                <tr class="table-row hover:bg-gray-50/50 transition block md:table-row mb-4 md:mb-0 bg-white md:bg-transparent rounded-xl md:rounded-none shadow-md md:shadow-none border border-gray-200 md:border-0 mx-4 md:mx-0 {% if not submission.is_read %}bg-blue-50/50 md:bg-blue-50/30{% endif %}">
+                    <td class="px-4 py-3 md:px-6 md:py-4" data-label="Sender">
+                        <div class="flex items-center">
+                            <div class="w-9 h-9 md:w-10 md:h-10 bg-gradient-to-br from-primary-400 to-primary-600 rounded-lg flex items-center justify-center mr-2 md:mr-3 flex-shrink-0">
+                                <span class="text-white font-bold text-sm">{{ submission.name[0]|upper }}</span>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="font-semibold text-gray-800 text-sm md:text-base truncate {% if not submission.is_read %}font-bold{% endif %}">{{ submission.name }}</p>
+                                <p class="text-xs md:text-sm text-gray-500 truncate">{{ submission.email }}</p>
+                                {% if submission.phone %}
+                                <p class="text-xs text-gray-400">{{ submission.phone }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-4 py-3 md:px-6 md:py-4" data-label="Subject">
+                        <span class="px-2 md:px-3 py-1 rounded-lg text-xs md:text-sm font-medium
+                            {% if submission.subject == 'order' %}bg-blue-100 text-blue-700
+                            {% elif submission.subject == 'product' %}bg-purple-100 text-purple-700
+                            {% elif submission.subject == 'return' %}bg-orange-100 text-orange-700
+                            {% elif submission.subject == 'feedback' %}bg-green-100 text-green-700
+                            {% else %}bg-gray-100 text-gray-700{% endif %}">
+                            {{ submission.subject_display }}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 md:px-6 md:py-4 hidden lg:table-cell" data-label="Message">
+                        <p class="text-gray-600 text-sm truncate max-w-xs">{{ submission.message[:80] }}{% if submission.message|length > 80 %}...{% endif %}</p>
+                    </td>
+                    <td class="px-4 py-3 md:px-6 md:py-4" data-label="Status">
+                        <div class="flex flex-wrap gap-1 md:gap-2">
+                            {% if not submission.is_read %}
+                            <span class="px-2 py-0.5 md:px-2.5 md:py-1 bg-blue-100 text-blue-700 rounded-lg text-xs font-semibold">
+                                <i class="fas fa-envelope mr-1"></i>New
+                            </span>
+                            {% endif %}
+                            {% if submission.is_resolved %}
+                            <span class="px-2 py-0.5 md:px-2.5 md:py-1 bg-green-100 text-green-700 rounded-lg text-xs font-semibold">
+                                <i class="fas fa-check-circle mr-1"></i>Resolved
+                            </span>
+                            {% else %}
+                            <span class="px-2 py-0.5 md:px-2.5 md:py-1 bg-yellow-100 text-yellow-700 rounded-lg text-xs font-semibold">
+                                <i class="fas fa-clock mr-1"></i>Pending
+                            </span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td class="px-4 py-3 md:px-6 md:py-4 hidden lg:table-cell" data-label="Date">
+                        <div class="text-gray-500 text-sm">
+                            <p>{{ submission.created_at.strftime('%b %d, %Y') }}</p>
+                            <p class="text-gray-400">{{ submission.created_at.strftime('%I:%M %p') }}</p>
+                        </div>
+                    </td>
+                    <td class="px-4 py-3 md:px-6 md:py-4" data-label="Actions">
+                        <div class="flex space-x-2">
+                            <a href="{{ url_for('admin.contact_detail', submission_id=submission.id) }}" class="w-9 h-9 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600 hover:bg-blue-200 transition" title="View">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <form action="{{ url_for('admin.contact_toggle_resolved', submission_id=submission.id) }}" method="POST" class="inline">
+                                <button type="submit" class="w-9 h-9 {% if submission.is_resolved %}bg-yellow-100 text-yellow-600 hover:bg-yellow-200{% else %}bg-green-100 text-green-600 hover:bg-green-200{% endif %} rounded-lg flex items-center justify-center transition" title="{% if submission.is_resolved %}Reopen{% else %}Mark Resolved{% endif %}">
+                                    <i class="fas {% if submission.is_resolved %}fa-undo{% else %}fa-check{% endif %}"></i>
+                                </button>
+                            </form>
+                            <form action="{{ url_for('admin.contact_delete', submission_id=submission.id) }}" method="POST" class="inline" onsubmit="return confirm('Delete this message?')">
+                                <button type="submit" class="w-9 h-9 bg-red-100 rounded-lg flex items-center justify-center text-red-600 hover:bg-red-200 transition" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="px-4 md:px-6 py-8 md:py-12 text-center">
+                        <div class="w-12 h-12 md:w-16 md:h-16 bg-gray-100 rounded-xl md:rounded-2xl flex items-center justify-center mx-auto mb-3 md:mb-4">
+                            <i class="fas fa-inbox text-2xl md:text-3xl text-gray-400"></i>
+                        </div>
+                        <p class="text-gray-500 font-medium text-sm md:text-base">No messages found</p>
+                        <p class="text-gray-400 text-xs md:text-sm mt-1">Contact form submissions will appear here</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% set total_pages = (total / per_page)|round(0, 'ceil')|int %}
+    {% if total_pages > 1 %}
+    <div class="p-4 md:p-6 border-t border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-3">
+        <p class="text-gray-600 text-sm md:text-base">Showing page <span class="font-semibold">{{ page }}</span> of <span class="font-semibold">{{ total_pages }}</span></p>
+        <div class="flex space-x-2">
+            {% if page > 1 %}
+            <a href="?page={{ page - 1 }}" class="px-3 sm:px-4 py-2 border-2 border-gray-200 rounded-xl hover:bg-gray-50 font-medium text-gray-700 transition flex items-center text-sm md:text-base">
+                <i class="fas fa-chevron-left mr-1 sm:mr-2"></i><span class="hidden sm:inline">Previous</span>
+            </a>
+            {% endif %}
+            {% if page < total_pages %}
+            <a href="?page={{ page + 1 }}" class="px-3 sm:px-4 py-2 border-2 border-gray-200 rounded-xl hover:bg-gray-50 font-medium text-gray-700 transition flex items-center text-sm md:text-base">
+                <span class="hidden sm:inline">Next</span><i class="fas fa-chevron-right ml-1 sm:ml-2"></i>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

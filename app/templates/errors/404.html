@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}Page Not Found - {{ site_settings.site_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .error-gradient {
+        background: linear-gradient(135deg, #111827 0%, #1f2937 50%, #111827 100%);
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-20px); }
+    }
+    .animate-float {
+        animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse-glow {
+        0%, 100% { box-shadow: 0 0 20px rgba(220, 38, 38, 0.3); }
+        50% { box-shadow: 0 0 40px rgba(220, 38, 38, 0.6); }
+    }
+    .animate-pulse-glow {
+        animation: pulse-glow 2s ease-in-out infinite;
+    }
+
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in-up {
+        animation: fadeInUp 0.6s ease forwards;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="error-gradient min-h-[80vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+    <!-- Animated Background -->
+    <div class="absolute inset-0 overflow-hidden">
+        <div class="absolute top-10 left-10 w-72 h-72 bg-primary-500/10 rounded-full blur-3xl animate-pulse"></div>
+        <div class="absolute bottom-10 right-10 w-96 h-96 bg-accent-500/10 rounded-full blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
+        <div class="absolute top-1/2 left-1/4 w-48 h-48 bg-primary-500/5 rounded-full blur-2xl animate-float"></div>
+    </div>
+
+    <div class="max-w-2xl w-full relative z-10 text-center">
+        <div class="animate-fade-in-up">
+            <!-- 404 Number -->
+            <div class="relative inline-block mb-8">
+                <span class="text-[120px] sm:text-[180px] md:text-[220px] font-display font-black text-transparent bg-clip-text bg-gradient-to-br from-primary-500 to-primary-700 leading-none animate-float">
+                    404
+                </span>
+                <div class="absolute -bottom-4 left-1/2 transform -translate-x-1/2 w-32 h-2 bg-gradient-to-r from-transparent via-primary-500/50 to-transparent blur-sm"></div>
+            </div>
+
+            <!-- Icon -->
+            <div class="w-20 h-20 bg-gradient-to-br from-primary-500 to-primary-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg animate-pulse-glow">
+                <i class="fas fa-map-signs text-3xl text-white"></i>
+            </div>
+
+            <!-- Message -->
+            <h1 class="text-2xl sm:text-3xl md:text-4xl font-display font-bold text-white mb-4">
+                Oops! Page Not Found
+            </h1>
+            <p class="text-gray-400 text-base md:text-lg mb-8 max-w-md mx-auto">
+                The page you're looking for seems to have wandered off the field. Let's get you back in the game!
+            </p>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="{{ url_for('main.index') }}" class="bg-gradient-to-r from-primary-500 to-primary-600 text-white px-8 py-4 rounded-full font-bold uppercase tracking-wide hover:from-primary-600 hover:to-primary-700 transition shadow-lg hover:shadow-primary-500/50 flex items-center justify-center group">
+                    <i class="fas fa-home mr-2 group-hover:scale-110 transition-transform"></i>
+                    Back to Home
+                </a>
+                <a href="{{ url_for('shop.index') }}" class="border-2 border-gray-600 text-white px-8 py-4 rounded-full font-bold uppercase tracking-wide hover:border-primary-500 hover:text-primary-400 transition flex items-center justify-center group">
+                    <i class="fas fa-shopping-bag mr-2 group-hover:scale-110 transition-transform"></i>
+                    Browse Shop
+                </a>
+            </div>
+
+            <!-- Helpful Links -->
+            <div class="mt-12 pt-8 border-t border-gray-700/50">
+                <p class="text-gray-500 text-sm mb-4">You might find these helpful:</p>
+                <div class="flex flex-wrap justify-center gap-4 text-sm">
+                    <a href="{{ url_for('main.contact') }}" class="text-gray-400 hover:text-primary-400 transition">
+                        <i class="fas fa-envelope mr-1"></i> Contact Us
+                    </a>
+                    <a href="{{ url_for('main.about') }}" class="text-gray-400 hover:text-primary-400 transition">
+                        <i class="fas fa-info-circle mr-1"></i> About Us
+                    </a>
+                    <a href="{{ url_for('main.search') }}" class="text-gray-400 hover:text-primary-400 transition">
+                        <i class="fas fa-search mr-1"></i> Search
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

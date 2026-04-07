@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+
+{% block title %}Disclaimer - {{ site_settings.site_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-gradient {
+        background: linear-gradient(135deg, #111827 0%, #1f2937 50%, #111827 100%);
+    }
+    .policy-section {
+        transition: all 0.3s ease;
+    }
+    .policy-section:hover {
+        transform: translateX(4px);
+    }
+    @keyframes slideInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-slide-up { animation: slideInUp 0.6s ease forwards; }
+    .delay-100 { animation-delay: 0.1s; }
+    .delay-200 { animation-delay: 0.2s; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-gradient relative overflow-hidden py-12 md:py-20">
+    <div class="absolute inset-0 overflow-hidden">
+        <div class="absolute top-10 left-5 md:top-20 md:left-10 w-40 md:w-72 h-40 md:h-72 bg-primary-500/10 rounded-full blur-3xl animate-pulse"></div>
+        <div class="absolute bottom-10 right-5 md:bottom-20 md:right-10 w-48 md:w-96 h-48 md:h-96 bg-accent-500/10 rounded-full blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="text-center">
+            <div class="inline-flex items-center bg-orange-500/20 text-orange-400 px-3 md:px-4 py-1.5 md:py-2 rounded-full text-xs md:text-sm font-semibold mb-4 md:mb-6 animate-slide-up">
+                <i class="fas fa-exclamation-circle mr-2"></i>
+                Important Notice
+            </div>
+            <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-display font-bold text-white mb-4 md:mb-6 leading-tight animate-slide-up delay-100">
+                <span class="gradient-text">Disclaimer</span>
+            </h1>
+            <p class="text-base md:text-lg text-gray-400 max-w-2xl mx-auto animate-slide-up delay-200">
+                Last updated: {{ now().strftime('%B %d, %Y') if now is defined else 'January 2026' }}
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- Policy Content -->
+<section class="py-12 md:py-20 bg-gray-50">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-white rounded-2xl md:rounded-3xl shadow-xl p-6 md:p-10 lg:p-12">
+
+            <!-- General Disclaimer -->
+            <div class="policy-section mb-8 md:mb-10 pb-8 border-b border-gray-100">
+                <div class="flex items-center mb-4">
+                    <div class="w-10 h-10 md:w-12 md:h-12 bg-orange-100 rounded-xl flex items-center justify-center mr-4">
+                        <i class="fas fa-info-circle text-orange-600 text-lg md:text-xl"></i>
+                    </div>
+                    <h2 class="text-xl md:text-2xl font-display font-bold text-gray-900">General Disclaimer</h2>
+                </div>
+                <p class="text-gray-600 text-sm md:text-base leading-relaxed">
+                    The information provided on {{ site_settings.site_name }}'s website is for general informational purposes only. While we strive to keep the information up to date and accurate, we make no representations or warranties of any kind, express or implied, about the completeness, accuracy, reliability, suitability, or availability of the website or the information, products, services, or related graphics contained on the website.
+                </p>
+            </div>
+
+            <!-- Product Information -->
+            <div class="policy-section mb-8 md:mb-10 pb-8 border-b border-gray-100">
+                <div class="flex items-center mb-4">
+                    <div class="w-10 h-10 md:w-12 md:h-12 bg-blue-100 rounded-xl flex items-center justify-center mr-4">
+                        <i class="fas fa-box text-blue-600 text-lg md:text-xl"></i>
+                    </div>
+                    <h2 class="text-xl md:text-2xl font-display font-bold text-gray-900">Product Information</h2>
+                </div>
+                <div class="space-y-4 text-gray-600 text-sm md:text-base">
+                    <p>We make every effort to display product colors, images, and descriptions as accurately as possible. However:</p>
+                    <ul class="list-disc list-inside space-y-2 ml-4">
+                        <li>Actual product colors may vary slightly due to monitor settings and lighting conditions</li>
+                        <li>Product images are for illustration purposes and may not reflect the exact product</li>
+                        <li>Product specifications and availability are subject to change without notice</li>
+                        <li>Sizing may vary between different products and brands</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Pricing Disclaimer -->
+            <div class="policy-section mb-8 md:mb-10 pb-8 border-b border-gray-100">
+                <div class="flex items-center mb-4">
+                    <div class="w-10 h-10 md:w-12 md:h-12 bg-green-100 rounded-xl flex items-center justify-center mr-4">
+                        <i class="fas fa-rupee-sign text-green-600 text-lg md:text-xl"></i>
+                    </div>
+                    <h2 class="text-xl md:text-2xl font-display font-bold text-gray-900">Pricing Disclaimer</h2>
+                </div>
+                <p class="text-gray-600 text-sm md:text-base leading-relaxed">
+                    All prices displayed on our website are in Indian Rupees (INR) and are subject to change without prior notice. While we make every effort to ensure pricing accuracy, errors may occasionally occur. In such cases, we reserve the right to cancel orders placed at incorrect prices and will notify you promptly with the option to proceed at the correct price.
+                </p>
+            </div>
+
+            <!-- External Links -->
+            <div class="policy-section mb-8 md:mb-10 pb-8 border-b border-gray-100">
+                <div class="flex items-center mb-4">
+                    <div class="w-10 h-10 md:w-12 md:h-12 bg-purple-100 rounded-xl flex items-center justify-center mr-4">
+                        <i class="fas fa-external-link-alt text-purple-600 text-lg md:text-xl"></i>
+                    </div>
+                    <h2 class="text-xl md:text-2xl font-display font-bold text-gray-900">External Links</h2>
+                </div>
+                <p class="text-gray-600 text-sm md:text-base leading-relaxed">
+                    Our website may contain links to external websites that are not operated by us. We have no control over the content, privacy policies, or practices of any third-party websites or services. We do not endorse or assume any responsibility for any third-party sites, information, materials, products, or services.
+                </p>
+            </div>
+
+            <!-- Fitness for Purpose -->
+            <div class="policy-section mb-8 md:mb-10 pb-8 border-b border-gray-100">
+                <div class="flex items-center mb-4">
+                    <div class="w-10 h-10 md:w-12 md:h-12 bg-red-100 rounded-xl flex items-center justify-center mr-4">
+                        <i class="fas fa-running text-red-600 text-lg md:text-xl"></i>
+                    </div>
+                    <h2 class="text-xl md:text-2xl font-display font-bold text-gray-900">Fitness & Athletic Use</h2>
+                </div>
+                <p class="text-gray-600 text-sm md:text-base leading-relaxed">
+                    Our sportswear and athletic products are designed for general fitness and sports activities. However, please consult with a healthcare professional before starting any new exercise program. We are not responsible for any injuries or health issues that may arise from the use of our products during physical activities.
+                </p>
+            </div>
+
+            <!-- No Warranty -->
+            <div class="policy-section mb-8 md:mb-10 pb-8 border-b border-gray-100">
+                <div class="flex items-center mb-4">
+                    <div class="w-10 h-10 md:w-12 md:h-12 bg-yellow-100 rounded-xl flex items-center justify-center mr-4">
+                        <i class="fas fa-shield-alt text-yellow-600 text-lg md:text-xl"></i>
+                    </div>
+                    <h2 class="text-xl md:text-2xl font-display font-bold text-gray-900">No Warranty</h2>
+                </div>
+                <p class="text-gray-600 text-sm md:text-base leading-relaxed">
+                    The website and all products are provided "as is" without any warranties, express or implied. We do not warrant that the website will be uninterrupted, error-free, or free of viruses or other harmful components. Your use of the website is at your own risk.
+                </p>
+            </div>
+
+            <!-- Limitation -->
+            <div class="policy-section mb-8 md:mb-10 pb-8 border-b border-gray-100">
+                <div class="flex items-center mb-4">
+                    <div class="w-10 h-10 md:w-12 md:h-12 bg-teal-100 rounded-xl flex items-center justify-center mr-4">
+                        <i class="fas fa-balance-scale text-teal-600 text-lg md:text-xl"></i>
+                    </div>
+                    <h2 class="text-xl md:text-2xl font-display font-bold text-gray-900">Limitation of Liability</h2>
+                </div>
+                <p class="text-gray-600 text-sm md:text-base leading-relaxed">
+                    In no event shall {{ site_settings.site_name }}, its directors, employees, partners, agents, suppliers, or affiliates be liable for any indirect, incidental, special, consequential, or punitive damages, including without limitation, loss of profits, data, use, goodwill, or other intangible losses resulting from your access to or use of or inability to access or use the website.
+                </p>
+            </div>
+
+            <!-- Contact Us -->
+            <div class="policy-section">
+                <div class="flex items-center mb-4">
+                    <div class="w-10 h-10 md:w-12 md:h-12 bg-gray-100 rounded-xl flex items-center justify-center mr-4">
+                        <i class="fas fa-envelope text-gray-600 text-lg md:text-xl"></i>
+                    </div>
+                    <h2 class="text-xl md:text-2xl font-display font-bold text-gray-900">Contact Us</h2>
+                </div>
+                <p class="text-gray-600 text-sm md:text-base leading-relaxed mb-4">
+                    If you have any questions about this Disclaimer, please contact us:
+                </p>
+                <div class="bg-gray-50 rounded-xl p-4 md:p-6">
+                    <p class="text-gray-700 text-sm md:text-base">
+                        <strong>Email:</strong> {{ site_settings.contact_email }}<br>
+                        <strong>Phone:</strong> {{ site_settings.contact_phone }}<br>
+                        <strong>Address:</strong> {{ site_settings.address }}
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+{% endblock %}

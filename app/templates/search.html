@@ -1,0 +1,216 @@
+{% extends 'base.html' %}
+
+{% block title %}Search: {{ query }} - {{ site_settings.site_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-gradient {
+        background: linear-gradient(135deg, #111827 0%, #1f2937 50%, #111827 100%);
+    }
+
+    .product-card {
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .product-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+
+    .search-input:focus {
+        box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.1);
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+        animation: fadeIn 0.5s ease forwards;
+    }
+
+    @keyframes pulse-glow {
+        0%, 100% { box-shadow: 0 0 20px rgba(220, 38, 38, 0.3); }
+        50% { box-shadow: 0 0 40px rgba(220, 38, 38, 0.5); }
+    }
+    .pulse-glow {
+        animation: pulse-glow 2s ease-in-out infinite;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-gradient relative overflow-hidden py-12 md:py-20">
+    <div class="absolute inset-0 overflow-hidden">
+        <div class="absolute top-5 left-5 md:top-10 md:left-10 w-40 md:w-72 h-40 md:h-72 bg-primary-500/10 rounded-full blur-3xl animate-pulse"></div>
+        <div class="absolute bottom-5 right-5 md:bottom-10 md:right-10 w-48 md:w-96 h-48 md:h-96 bg-accent-500/10 rounded-full blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="text-center">
+            <div class="inline-flex items-center bg-primary-500/20 text-primary-400 px-3 md:px-4 py-1.5 md:py-2 rounded-full text-xs md:text-sm font-semibold mb-3 md:mb-4 animate-fade-in">
+                <i class="fas fa-search mr-2"></i>
+                Search Results
+            </div>
+            <h1 class="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-display font-bold text-white mb-3 md:mb-4 animate-fade-in" style="animation-delay: 0.1s;">
+                {% if query %}
+                RESULTS FOR <span class="gradient-text">"{{ query }}"</span>
+                {% else %}
+                <span class="gradient-text">SEARCH</span> PRODUCTS
+                {% endif %}
+            </h1>
+            {% if query %}
+            <p class="text-base md:text-xl text-gray-400 animate-fade-in" style="animation-delay: 0.2s;">
+                <span class="text-primary-400 font-bold">{{ total }}</span> products found
+            </p>
+            {% endif %}
+        </div>
+
+        <!-- Search Form -->
+        <form action="{{ url_for('main.search') }}" method="GET" class="mt-6 md:mt-8 max-w-2xl mx-auto animate-fade-in" style="animation-delay: 0.3s;">
+            <div class="flex flex-col sm:flex-row bg-white/10 backdrop-blur-sm rounded-2xl p-2 border border-white/20 gap-2 sm:gap-0">
+                <div class="relative flex-1">
+                    <input type="text" name="q" value="{{ query }}"
+                        placeholder="Search for products, categories..."
+                        class="search-input w-full bg-white rounded-xl pl-12 md:pl-14 pr-4 py-3 md:py-4 focus:outline-none border-2 border-transparent focus:border-primary-500 transition text-gray-800 text-sm md:text-base">
+                    <i class="fas fa-search absolute left-4 md:left-5 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                </div>
+                <button type="submit" class="sm:ml-2 bg-gradient-to-r from-primary-500 to-primary-600 text-white px-6 md:px-8 py-3 md:py-4 rounded-xl font-bold uppercase tracking-wide hover:from-primary-600 hover:to-primary-700 transition shadow-lg hover:shadow-primary-500/50 flex items-center justify-center text-sm md:text-base">
+                    <i class="fas fa-search mr-2"></i>Search
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+    {% if products.count() > 0 %}
+    <!-- Products Grid -->
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6">
+        {% for product in products %}
+        <div class="product-card bg-white rounded-xl md:rounded-2xl shadow-xl overflow-hidden border border-gray-100 hover:border-primary-500/50 group animate-fade-in" style="animation-delay: {{ loop.index0 * 0.05 }}s;">
+            <a href="{{ url_for('shop.product_detail', slug=product.slug) }}" class="block relative overflow-hidden">
+                <div class="aspect-square bg-gray-100">
+                    <img src="{{ product.primary_image }}" alt="{{ product.name }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                </div>
+                <!-- Badges -->
+                <div class="absolute top-2 left-2 md:top-3 md:left-3 flex flex-col gap-1 md:gap-2">
+                    {% if product.discount_percent > 0 %}
+                    <span class="bg-gradient-to-r from-red-500 to-red-600 text-white text-[10px] md:text-xs px-2 md:px-3 py-1 md:py-1.5 rounded-full font-bold shadow-lg">
+                        -{{ product.discount_percent }}%
+                    </span>
+                    {% endif %}
+                    {% if product.is_new %}
+                    <span class="bg-gradient-to-r from-green-500 to-green-600 text-white text-[10px] md:text-xs px-2 md:px-3 py-1 md:py-1.5 rounded-full font-bold shadow-lg">
+                        NEW
+                    </span>
+                    {% endif %}
+                </div>
+                <!-- Quick View Overlay (hidden on mobile) -->
+                <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity hidden sm:flex items-end justify-center pb-6">
+                    <span class="bg-white text-gray-800 px-4 md:px-6 py-2 rounded-full font-semibold text-xs md:text-sm shadow-lg transform translate-y-4 group-hover:translate-y-0 transition-transform">
+                        <i class="fas fa-eye mr-2"></i>Quick View
+                    </span>
+                </div>
+            </a>
+            <div class="p-3 md:p-5">
+                <a href="{{ url_for('shop.product_detail', slug=product.slug) }}" class="font-display font-bold text-gray-800 hover:text-primary-600 transition line-clamp-2 text-sm md:text-lg">{{ product.name }}</a>
+                <div class="mt-2 md:mt-3 flex items-center justify-between">
+                    <div>
+                        <span class="text-base md:text-xl font-display font-bold text-primary-600">{{ site_settings.currency_symbol }}{{ product.price }}</span>
+                        {% if product.compare_price %}
+                        <span class="text-xs md:text-sm text-gray-400 line-through ml-1 md:ml-2">{{ site_settings.currency_symbol }}{{ product.compare_price }}</span>
+                        {% endif %}
+                    </div>
+                    <button class="w-8 h-8 md:w-10 md:h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-600 hover:bg-primary-500 hover:text-white transition group/btn hidden sm:flex">
+                        <i class="fas fa-heart group-hover/btn:scale-110 transition-transform"></i>
+                    </button>
+                </div>
+                <a href="{{ url_for('shop.product_detail', slug=product.slug) }}" class="mt-3 md:mt-4 block w-full bg-gradient-to-r from-primary-500 to-primary-600 text-white py-2 md:py-3 rounded-lg md:rounded-xl font-bold text-center uppercase text-xs md:text-sm tracking-wide hover:from-primary-600 hover:to-primary-700 transition shadow-lg hover:shadow-primary-500/30 group/cart">
+                    <i class="fas fa-shopping-bag mr-1 md:mr-2 group-hover/cart:scale-110 transition-transform inline-block"></i>
+                    View Product
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% set total_pages = (total / per_page)|round(0, 'ceil')|int %}
+    {% if total_pages > 1 %}
+    <div class="flex justify-center mt-8 md:mt-12">
+        <div class="inline-flex items-center bg-white rounded-xl md:rounded-2xl shadow-lg p-1.5 md:p-2 border border-gray-100 flex-wrap justify-center gap-1">
+            {% if page > 1 %}
+            <a href="{{ url_for('main.search', q=query, page=page-1) }}" class="px-3 md:px-5 py-2 md:py-3 rounded-lg md:rounded-xl hover:bg-gray-50 text-gray-600 font-medium transition flex items-center text-sm md:text-base">
+                <i class="fas fa-chevron-left mr-1 md:mr-2"></i><span class="hidden sm:inline">Previous</span>
+            </a>
+            {% endif %}
+
+            <div class="flex items-center px-1 md:px-2">
+                {% for p in range(1, total_pages + 1) %}
+                {% if p == page %}
+                <span class="w-9 h-9 md:w-12 md:h-12 bg-gradient-to-r from-primary-500 to-primary-600 text-white rounded-lg md:rounded-xl flex items-center justify-center font-bold shadow-lg text-sm md:text-base">{{ p }}</span>
+                {% elif p <= 3 or p > total_pages - 3 or (p >= page - 1 and p <= page + 1) %}
+                <a href="{{ url_for('main.search', q=query, page=p) }}" class="w-9 h-9 md:w-12 md:h-12 rounded-lg md:rounded-xl hover:bg-gray-50 flex items-center justify-center font-medium text-gray-600 transition text-sm md:text-base">{{ p }}</a>
+                {% elif p == 4 or p == total_pages - 3 %}
+                <span class="w-9 h-9 md:w-12 md:h-12 flex items-center justify-center text-gray-400">...</span>
+                {% endif %}
+                {% endfor %}
+            </div>
+
+            {% if page < total_pages %}
+            <a href="{{ url_for('main.search', q=query, page=page+1) }}" class="px-3 md:px-5 py-2 md:py-3 rounded-lg md:rounded-xl hover:bg-gray-50 text-gray-600 font-medium transition flex items-center text-sm md:text-base">
+                <span class="hidden sm:inline">Next</span><i class="fas fa-chevron-right ml-1 md:ml-2"></i>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <!-- No Results -->
+    <div class="text-center py-12 md:py-20 bg-white rounded-2xl md:rounded-3xl shadow-xl border border-gray-100 animate-fade-in">
+        <div class="w-20 h-20 md:w-28 md:h-28 bg-gradient-to-br from-gray-100 to-gray-200 rounded-full flex items-center justify-center mx-auto mb-4 md:mb-6">
+            <i class="fas fa-search text-3xl md:text-5xl text-gray-400"></i>
+        </div>
+        <h2 class="text-xl md:text-3xl font-display font-bold text-gray-800 mb-2 md:mb-3">No Products Found</h2>
+        <p class="text-gray-600 mb-6 md:mb-8 max-w-md mx-auto text-sm md:text-base px-4">
+            {% if query %}
+            We couldn't find any products matching "{{ query }}". Try different keywords or browse our categories.
+            {% else %}
+            Enter a search term to find products.
+            {% endif %}
+        </p>
+        <div class="flex flex-col sm:flex-row flex-wrap justify-center gap-3 md:gap-4 px-4">
+            <a href="{{ url_for('shop.index') }}" class="inline-flex items-center justify-center bg-gradient-to-r from-primary-500 to-primary-600 text-white px-5 md:px-8 py-3 md:py-4 rounded-xl font-bold uppercase tracking-wide hover:from-primary-600 hover:to-primary-700 transition shadow-lg hover:shadow-primary-500/50 group text-sm md:text-base">
+                <i class="fas fa-shopping-bag mr-2 md:mr-3 group-hover:scale-110 transition-transform"></i>
+                Browse All Products
+            </a>
+            <a href="{{ url_for('main.index') }}" class="inline-flex items-center justify-center border-2 border-gray-300 text-gray-700 px-5 md:px-8 py-3 md:py-4 rounded-xl font-bold uppercase tracking-wide hover:bg-gray-50 hover:border-gray-400 transition text-sm md:text-base">
+                <i class="fas fa-home mr-2 md:mr-3"></i>
+                Go to Homepage
+            </a>
+        </div>
+    </div>
+
+    <!-- Popular Categories -->
+    <div class="mt-10 md:mt-16 text-center">
+        <h3 class="text-xl md:text-2xl font-display font-bold text-gray-800 mb-6 md:mb-8">Popular Categories</h3>
+        <div class="flex flex-wrap justify-center gap-2 md:gap-4">
+            <a href="{{ url_for('shop.index') }}" class="bg-white px-4 md:px-6 py-2 md:py-3 rounded-full shadow-lg border border-gray-100 font-semibold text-gray-700 hover:border-primary-500 hover:text-primary-600 transition text-sm md:text-base">
+                <i class="fas fa-tshirt mr-1 md:mr-2"></i>All Products
+            </a>
+            <a href="{{ url_for('shop.index', category='men') }}" class="bg-white px-4 md:px-6 py-2 md:py-3 rounded-full shadow-lg border border-gray-100 font-semibold text-gray-700 hover:border-primary-500 hover:text-primary-600 transition text-sm md:text-base">
+                <i class="fas fa-male mr-1 md:mr-2"></i>Men
+            </a>
+            <a href="{{ url_for('shop.index', category='women') }}" class="bg-white px-4 md:px-6 py-2 md:py-3 rounded-full shadow-lg border border-gray-100 font-semibold text-gray-700 hover:border-primary-500 hover:text-primary-600 transition text-sm md:text-base">
+                <i class="fas fa-female mr-1 md:mr-2"></i>Women
+            </a>
+            <a href="{{ url_for('shop.index', category='accessories') }}" class="bg-white px-4 md:px-6 py-2 md:py-3 rounded-full shadow-lg border border-gray-100 font-semibold text-gray-700 hover:border-primary-500 hover:text-primary-600 transition text-sm md:text-base">
+                <i class="fas fa-hat-cowboy mr-1 md:mr-2"></i>Accessories
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

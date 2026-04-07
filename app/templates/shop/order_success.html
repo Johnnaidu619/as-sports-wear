@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+
+{% block title %}Order Confirmed - {{ site_settings.site_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-gradient {
+        background: linear-gradient(135deg, #059669 0%, #10b981 50%, #059669 100%);
+    }
+
+    .success-card {
+        transition: all 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+        animation: fadeIn 0.5s ease forwards;
+    }
+
+    @keyframes checkmark {
+        0% { transform: scale(0); opacity: 0; }
+        50% { transform: scale(1.2); }
+        100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-checkmark {
+        animation: checkmark 0.6s ease forwards;
+    }
+
+    @keyframes confetti {
+        0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+        100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+    .confetti {
+        position: fixed;
+        width: 10px;
+        height: 10px;
+        top: -10px;
+        animation: confetti 3s ease-out forwards;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Confetti Animation -->
+<div id="confetti-container"></div>
+
+<!-- Hero Section -->
+<section class="hero-gradient relative overflow-hidden py-12 md:py-20">
+    <div class="absolute inset-0 overflow-hidden">
+        <div class="absolute top-5 left-5 md:top-10 md:left-10 w-40 md:w-72 h-40 md:h-72 bg-white/10 rounded-full blur-3xl animate-pulse"></div>
+        <div class="absolute bottom-5 right-5 md:bottom-10 md:right-10 w-48 md:w-96 h-48 md:h-96 bg-white/10 rounded-full blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="text-center">
+            <div class="w-20 h-20 md:w-24 md:h-24 bg-white rounded-full flex items-center justify-center mx-auto mb-4 md:mb-6 shadow-2xl animate-checkmark">
+                <i class="fas fa-check text-4xl md:text-5xl text-green-600"></i>
+            </div>
+            <h1 class="text-3xl sm:text-4xl md:text-6xl font-display font-bold text-white mb-3 md:mb-4">
+                ORDER CONFIRMED!
+            </h1>
+            <p class="text-base md:text-xl text-green-100 px-4">Thank you for your purchase. Your order is on its way!</p>
+        </div>
+    </div>
+</section>
+
+<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 -mt-4 md:-mt-8 relative z-20">
+    <div class="bg-white rounded-2xl md:rounded-3xl shadow-2xl p-5 md:p-10 success-card border border-gray-100 animate-fade-in">
+        <!-- Order Details Grid -->
+        <div class="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl md:rounded-2xl p-4 md:p-6 mb-6 md:mb-8">
+            <div class="grid grid-cols-2 gap-3 md:gap-6">
+                <div class="bg-white rounded-lg md:rounded-xl p-3 md:p-4 shadow-sm">
+                    <p class="text-gray-500 text-xs md:text-sm mb-0.5 md:mb-1 flex items-center">
+                        <i class="fas fa-receipt text-primary-500 mr-1.5 md:mr-2"></i>Order Number
+                    </p>
+                    <p class="font-bold text-gray-800 text-sm md:text-lg">{{ order.order_number }}</p>
+                </div>
+                <div class="bg-white rounded-lg md:rounded-xl p-3 md:p-4 shadow-sm">
+                    <p class="text-gray-500 text-xs md:text-sm mb-0.5 md:mb-1 flex items-center">
+                        <i class="fas fa-calendar text-primary-500 mr-1.5 md:mr-2"></i>Order Date
+                    </p>
+                    <p class="font-bold text-gray-800 text-sm md:text-lg">{{ order.created_at.strftime('%B %d, %Y') }}</p>
+                </div>
+                <div class="bg-white rounded-lg md:rounded-xl p-3 md:p-4 shadow-sm">
+                    <p class="text-gray-500 text-xs md:text-sm mb-0.5 md:mb-1 flex items-center">
+                        <i class="fas fa-credit-card text-primary-500 mr-1.5 md:mr-2"></i>Payment
+                    </p>
+                    <p class="font-bold text-gray-800 text-sm md:text-lg capitalize">{{ order.payment_method }}</p>
+                </div>
+                <div class="bg-white rounded-lg md:rounded-xl p-3 md:p-4 shadow-sm">
+                    <p class="text-gray-500 text-xs md:text-sm mb-0.5 md:mb-1 flex items-center">
+                        <i class="fas fa-rupee-sign text-primary-500 mr-1.5 md:mr-2"></i>Total
+                    </p>
+                    <p class="font-bold text-primary-600 text-sm md:text-lg">{{ site_settings.currency_symbol }}{{ order.total }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Shipping Address -->
+        {% if order.shipping_address %}
+        <div class="bg-gray-50 rounded-xl md:rounded-2xl p-4 md:p-6 mb-6 md:mb-8 border border-gray-100">
+            <h3 class="font-display font-bold text-gray-800 mb-3 md:mb-4 flex items-center text-sm md:text-base">
+                <div class="w-8 h-8 md:w-10 md:h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg md:rounded-xl flex items-center justify-center mr-2 md:mr-3">
+                    <i class="fas fa-map-marker-alt text-white text-sm md:text-base"></i>
+                </div>
+                Shipping Address
+            </h3>
+            <div class="text-gray-600 leading-relaxed text-sm md:text-base">
+                <p class="font-semibold text-gray-800">{{ order.shipping_address.full_name }}</p>
+                <p>{{ order.shipping_address.address_line1 }}</p>
+                {% if order.shipping_address.address_line2 %}<p>{{ order.shipping_address.address_line2 }}</p>{% endif %}
+                <p>{{ order.shipping_address.city }}, {{ order.shipping_address.state }} - {{ order.shipping_address.pincode }}</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- What's Next -->
+        <div class="bg-primary-50 rounded-xl md:rounded-2xl p-4 md:p-6 mb-6 md:mb-8 border border-primary-100">
+            <h3 class="font-display font-bold text-gray-800 mb-3 md:mb-4 flex items-center text-sm md:text-base">
+                <div class="w-8 h-8 md:w-10 md:h-10 bg-gradient-to-br from-primary-500 to-primary-600 rounded-lg md:rounded-xl flex items-center justify-center mr-2 md:mr-3">
+                    <i class="fas fa-info-circle text-white text-sm md:text-base"></i>
+                </div>
+                What's Next?
+            </h3>
+            <ul class="space-y-2 md:space-y-3 text-gray-600 text-sm md:text-base">
+                <li class="flex items-start">
+                    <span class="w-5 h-5 md:w-6 md:h-6 bg-primary-500 text-white rounded-full flex items-center justify-center text-xs md:text-sm font-bold mr-2 md:mr-3 flex-shrink-0 mt-0.5">1</span>
+                    <span>You will receive an order confirmation email shortly.</span>
+                </li>
+                <li class="flex items-start">
+                    <span class="w-5 h-5 md:w-6 md:h-6 bg-primary-500 text-white rounded-full flex items-center justify-center text-xs md:text-sm font-bold mr-2 md:mr-3 flex-shrink-0 mt-0.5">2</span>
+                    <span>We will notify you once your order is shipped with tracking details.</span>
+                </li>
+                <li class="flex items-start">
+                    <span class="w-5 h-5 md:w-6 md:h-6 bg-primary-500 text-white rounded-full flex items-center justify-center text-xs md:text-sm font-bold mr-2 md:mr-3 flex-shrink-0 mt-0.5">3</span>
+                    <span>Estimated delivery within 3-5 business days.</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-3 md:gap-4 justify-center">
+            <a href="{{ url_for('auth.order_detail', order_number=order.order_number) }}" class="bg-gradient-to-r from-primary-500 to-primary-600 text-white px-6 md:px-8 py-3 md:py-4 rounded-xl font-bold uppercase tracking-wide hover:from-primary-600 hover:to-primary-700 transition shadow-lg hover:shadow-primary-500/50 flex items-center justify-center text-sm md:text-base">
+                <i class="fas fa-eye mr-2"></i>View Order Details
+            </a>
+            <a href="{{ url_for('shop.index') }}" class="border-2 border-primary-500 text-primary-600 px-6 md:px-8 py-3 md:py-4 rounded-xl font-bold uppercase tracking-wide hover:bg-primary-50 transition flex items-center justify-center text-sm md:text-base">
+                <i class="fas fa-shopping-bag mr-2"></i>Continue Shopping
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+// Confetti Animation
+function createConfetti() {
+    const container = document.getElementById('confetti-container');
+    const colors = ['#dc2626', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899'];
+
+    for (let i = 0; i < 50; i++) {
+        setTimeout(() => {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            confetti.style.left = Math.random() * 100 + 'vw';
+            confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+            confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+            container.appendChild(confetti);
+
+            setTimeout(() => confetti.remove(), 4000);
+        }, i * 50);
+    }
+}
+
+// Run confetti on page load
+createConfetti();
+</script>
+{% endblock %}

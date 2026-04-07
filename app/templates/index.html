@@ -1,0 +1,700 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ site_settings.site_name }} - {{ site_settings.tagline }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-gradient {
+        background: linear-gradient(135deg, #111827 0%, #1f2937 50%, #111827 100%);
+    }
+
+    /* Banner Slider Styles */
+    .banner-slider {
+        position: relative;
+        overflow: hidden;
+    }
+    .banner-slide {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        transition: opacity 0.8s ease-in-out;
+        pointer-events: none;
+        z-index: 1;
+    }
+    .banner-slide.active {
+        opacity: 1;
+        position: relative;
+        pointer-events: auto;
+        z-index: 5;
+    }
+    .banner-dots {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 1rem 0;
+    }
+    .banner-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.4);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+    }
+    .banner-dot.active {
+        background: white;
+        transform: scale(1.2);
+    }
+    .banner-dot:hover {
+        background: rgba(255, 255, 255, 0.7);
+    }
+    .banner-nav {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 48px;
+        height: 48px;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(4px);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        z-index: 10;
+        border: none;
+    }
+    .banner-nav:hover {
+        background: rgba(255, 255, 255, 0.4);
+    }
+    .banner-nav.prev {
+        left: 1rem;
+    }
+    .banner-nav.next {
+        right: 1rem;
+    }
+    @media (max-width: 768px) {
+        .banner-nav {
+            width: 36px;
+            height: 36px;
+        }
+    }
+
+    .sport-card {
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .sport-card:hover {
+        transform: translateY(-12px) scale(1.02);
+    }
+
+    .product-card {
+        transition: all 0.3s ease;
+    }
+    .product-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+
+    .stats-counter {
+        background: linear-gradient(135deg, rgba(220, 38, 38, 0.1) 0%, rgba(245, 158, 11, 0.1) 100%);
+    }
+
+    .diagonal-section {
+        clip-path: polygon(0 5%, 100% 0, 100% 95%, 0 100%);
+    }
+
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-slide-up {
+        animation: slideInUp 0.6s ease forwards;
+    }
+
+    .delay-100 { animation-delay: 0.1s; }
+    .delay-200 { animation-delay: 0.2s; }
+    .delay-300 { animation-delay: 0.3s; }
+    .delay-400 { animation-delay: 0.4s; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+{% set banner_list = banners|list if banners else [] %}
+{% if banner_list|length > 0 %}
+<!-- Banner Slider -->
+<section class="banner-slider relative">
+    {% for banner in banner_list %}
+    <div class="banner-slide {% if loop.first %}active{% endif %}" data-index="{{ loop.index0 }}">
+        <div class="relative">
+            <img src="{{ banner.image }}" alt="{{ banner.title or 'Banner' }}" class="w-full h-[400px] md:h-[500px] lg:h-[600px] object-cover">
+            <div class="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent"></div>
+            <div class="absolute inset-0 flex items-center">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+                    <div class="max-w-xl">
+                        {% if banner.title %}
+                        <h2 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-display font-bold text-white mb-3 md:mb-4 animate-slide-up">
+                            {{ banner.title }}
+                        </h2>
+                        {% endif %}
+                        {% if banner.subtitle %}
+                        <p class="text-base md:text-xl text-gray-200 mb-6 md:mb-8 animate-slide-up" style="animation-delay: 0.1s;">
+                            {{ banner.subtitle }}
+                        </p>
+                        {% endif %}
+                        <a href="{{ banner.cta_link }}" class="inline-flex items-center bg-gradient-to-r from-primary-500 to-primary-600 text-white px-6 md:px-8 py-3 md:py-4 rounded-full font-bold uppercase tracking-wide hover:from-primary-600 hover:to-primary-700 transition shadow-lg hover:shadow-primary-500/30 text-sm md:text-base animate-slide-up" style="animation-delay: 0.2s;">
+                            {{ banner.cta_text or 'Shop Now' }}
+                            <i class="fas fa-arrow-right ml-2 md:ml-3"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    {% if banner_list|length > 1 %}
+    <!-- Navigation Arrows -->
+    <button class="banner-nav prev" onclick="prevSlide()">
+        <i class="fas fa-chevron-left"></i>
+    </button>
+    <button class="banner-nav next" onclick="nextSlide()">
+        <i class="fas fa-chevron-right"></i>
+    </button>
+
+    <!-- Dots -->
+    <div class="absolute bottom-4 left-0 right-0 banner-dots">
+        {% for banner in banner_list %}
+        <button class="banner-dot {% if loop.first %}active{% endif %}" data-index="{{ loop.index0 }}" onclick="goToSlide({{ loop.index0 }})"></button>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+{% else %}
+<!-- Default Hero Section -->
+<section class="hero-gradient relative overflow-hidden min-h-[70vh] md:min-h-[90vh] flex items-center">
+    <!-- Animated Background Elements -->
+    <div class="absolute inset-0 overflow-hidden">
+        <div class="absolute top-10 left-5 md:top-20 md:left-10 w-40 md:w-72 h-40 md:h-72 bg-primary-500/10 rounded-full blur-3xl animate-pulse"></div>
+        <div class="absolute bottom-10 right-5 md:bottom-20 md:right-10 w-48 md:w-96 h-48 md:h-96 bg-accent-500/10 rounded-full blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[300px] md:w-[800px] h-[300px] md:h-[800px] border border-gray-700/30 rounded-full hidden sm:block"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[200px] md:w-[600px] h-[200px] md:h-[600px] border border-gray-700/20 rounded-full hidden sm:block"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20 relative z-10">
+        <div class="grid lg:grid-cols-2 gap-8 md:gap-12 items-center">
+            <div class="text-center lg:text-left">
+                <div class="inline-flex items-center bg-primary-500/20 text-primary-400 px-3 md:px-4 py-1.5 md:py-2 rounded-full text-xs md:text-sm font-semibold mb-4 md:mb-6 animate-slide-up">
+                    <i class="fas fa-fire mr-2"></i>
+                    New Collection 2024
+                </div>
+
+                <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-display font-bold text-white mb-4 md:mb-6 leading-tight animate-slide-up delay-100">
+                    UNLEASH YOUR
+                    <span class="gradient-text block">ATHLETIC POWER</span>
+                </h1>
+
+                <p class="text-base md:text-xl text-gray-400 mb-6 md:mb-8 max-w-xl mx-auto lg:mx-0 animate-slide-up delay-200">
+                    {{ site_settings.tagline or 'Premium sportswear engineered for peak performance. Designed by athletes, for athletes.' }}
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-3 md:gap-4 justify-center lg:justify-start animate-slide-up delay-300">
+                    <a href="{{ url_for('shop.index') }}" class="group bg-gradient-to-r from-primary-500 to-primary-600 text-white px-6 md:px-8 py-3 md:py-4 rounded-full font-bold text-base md:text-lg uppercase tracking-wide hover:from-primary-600 hover:to-primary-700 transition shadow-lg hover:shadow-primary-500/50 flex items-center justify-center">
+                        Shop Now
+                        <i class="fas fa-arrow-right ml-2 md:ml-3 group-hover:translate-x-1 transition-transform"></i>
+                    </a>
+                    <a href="{{ url_for('main.about') }}" class="group border-2 border-gray-600 text-white px-6 md:px-8 py-3 md:py-4 rounded-full font-bold text-base md:text-lg uppercase tracking-wide hover:border-primary-500 hover:text-primary-400 transition flex items-center justify-center">
+                        <i class="fas fa-play-circle mr-2 md:mr-3"></i>
+                        Our Story
+                    </a>
+                </div>
+
+                <!-- Stats -->
+                <div class="grid grid-cols-3 gap-3 md:gap-6 mt-8 md:mt-12 animate-slide-up delay-400">
+                    <div class="text-center lg:text-left">
+                        <div class="text-2xl sm:text-3xl md:text-4xl font-display font-bold text-white">50K+</div>
+                        <div class="text-gray-500 text-xs md:text-sm uppercase tracking-wide">Happy Athletes</div>
+                    </div>
+                    <div class="text-center lg:text-left">
+                        <div class="text-2xl sm:text-3xl md:text-4xl font-display font-bold text-white">500+</div>
+                        <div class="text-gray-500 text-xs md:text-sm uppercase tracking-wide">Products</div>
+                    </div>
+                    <div class="text-center lg:text-left">
+                        <div class="text-2xl sm:text-3xl md:text-4xl font-display font-bold text-white">4.9</div>
+                        <div class="text-gray-500 text-xs md:text-sm uppercase tracking-wide flex items-center justify-center lg:justify-start">
+                            <i class="fas fa-star text-accent-400 mr-1"></i> Rating
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hero Visual -->
+            <div class="relative hidden lg:block">
+                <div class="relative z-10">
+                    <!-- Sport Icons Grid -->
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="bg-dark-800/80 backdrop-blur-sm rounded-2xl p-6 text-center sport-card border border-gray-700/50 hover:border-primary-500/50">
+                            <div class="w-16 h-16 bg-gradient-to-br from-primary-500 to-primary-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-running text-2xl text-white"></i>
+                            </div>
+                            <h3 class="text-white font-semibold">Running</h3>
+                        </div>
+                        <div class="bg-dark-800/80 backdrop-blur-sm rounded-2xl p-6 text-center sport-card border border-gray-700/50 hover:border-primary-500/50 mt-8">
+                            <div class="w-16 h-16 bg-gradient-to-br from-accent-500 to-accent-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-dumbbell text-2xl text-white"></i>
+                            </div>
+                            <h3 class="text-white font-semibold">Gym</h3>
+                        </div>
+                        <div class="bg-dark-800/80 backdrop-blur-sm rounded-2xl p-6 text-center sport-card border border-gray-700/50 hover:border-primary-500/50">
+                            <div class="w-16 h-16 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-futbol text-2xl text-white"></i>
+                            </div>
+                            <h3 class="text-white font-semibold">Football</h3>
+                        </div>
+                        <div class="bg-dark-800/80 backdrop-blur-sm rounded-2xl p-6 text-center sport-card border border-gray-700/50 hover:border-primary-500/50 mt-4">
+                            <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-basketball-ball text-2xl text-white"></i>
+                            </div>
+                            <h3 class="text-white font-semibold">Basketball</h3>
+                        </div>
+                        <div class="bg-dark-800/80 backdrop-blur-sm rounded-2xl p-6 text-center sport-card border border-gray-700/50 hover:border-primary-500/50 -mt-4">
+                            <div class="w-16 h-16 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-biking text-2xl text-white"></i>
+                            </div>
+                            <h3 class="text-white font-semibold">Cycling</h3>
+                        </div>
+                        <div class="bg-dark-800/80 backdrop-blur-sm rounded-2xl p-6 text-center sport-card border border-gray-700/50 hover:border-primary-500/50 mt-4">
+                            <div class="w-16 h-16 bg-gradient-to-br from-pink-500 to-pink-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-heartbeat text-2xl text-white"></i>
+                            </div>
+                            <h3 class="text-white font-semibold">Yoga</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</section>
+{% endif %}
+
+<!-- Features Section -->
+<section id="features" class="py-10 md:py-16 bg-white relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
+            <div class="text-center group">
+                <div class="w-14 h-14 md:w-20 md:h-20 bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl md:rounded-2xl flex items-center justify-center mx-auto mb-3 md:mb-4 group-hover:scale-110 transition-transform shadow-lg shadow-primary-500/30">
+                    <i class="fas fa-truck text-xl md:text-3xl text-white"></i>
+                </div>
+                <h3 class="font-bold text-gray-800 mb-1 text-sm md:text-base">Free Shipping</h3>
+                <p class="text-gray-500 text-xs md:text-sm">On orders over {{ site_settings.currency_symbol }}{{ site_settings.free_shipping_threshold }}</p>
+            </div>
+            <div class="text-center group">
+                <div class="w-14 h-14 md:w-20 md:h-20 bg-gradient-to-br from-green-500 to-green-600 rounded-xl md:rounded-2xl flex items-center justify-center mx-auto mb-3 md:mb-4 group-hover:scale-110 transition-transform shadow-lg shadow-green-500/30">
+                    <i class="fas fa-undo text-xl md:text-3xl text-white"></i>
+                </div>
+                <h3 class="font-bold text-gray-800 mb-1 text-sm md:text-base">Easy Returns</h3>
+                <p class="text-gray-500 text-xs md:text-sm">30-day return policy</p>
+            </div>
+            <div class="text-center group">
+                <div class="w-14 h-14 md:w-20 md:h-20 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl md:rounded-2xl flex items-center justify-center mx-auto mb-3 md:mb-4 group-hover:scale-110 transition-transform shadow-lg shadow-blue-500/30">
+                    <i class="fas fa-shield-alt text-xl md:text-3xl text-white"></i>
+                </div>
+                <h3 class="font-bold text-gray-800 mb-1 text-sm md:text-base">Secure Payment</h3>
+                <p class="text-gray-500 text-xs md:text-sm">100% secure checkout</p>
+            </div>
+            <div class="text-center group">
+                <div class="w-14 h-14 md:w-20 md:h-20 bg-gradient-to-br from-accent-500 to-accent-600 rounded-xl md:rounded-2xl flex items-center justify-center mx-auto mb-3 md:mb-4 group-hover:scale-110 transition-transform shadow-lg shadow-accent-500/30">
+                    <i class="fas fa-headset text-xl md:text-3xl text-white"></i>
+                </div>
+                <h3 class="font-bold text-gray-800 mb-1 text-sm md:text-base">24/7 Support</h3>
+                <p class="text-gray-500 text-xs md:text-sm">Dedicated support team</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+{% if categories %}
+<section class="py-12 md:py-20 bg-gray-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-8 md:mb-14">
+            <span class="inline-block bg-primary-100 text-primary-600 px-3 md:px-4 py-1.5 md:py-2 rounded-full text-xs md:text-sm font-semibold uppercase tracking-wide mb-3 md:mb-4">Categories</span>
+            <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-display font-bold text-gray-900">SHOP BY SPORT</h2>
+            <p class="text-gray-600 mt-2 md:mt-4 text-sm md:text-lg">Find gear tailored for your favorite activity</p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 md:gap-6">
+            {% for category in categories %}
+            <a href="{{ url_for('shop.category', slug=category.slug) }}" class="group">
+                <div class="bg-white rounded-xl md:rounded-2xl shadow-lg overflow-hidden sport-card border border-gray-100 hover:border-primary-500/50">
+                    <div class="aspect-square bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center relative overflow-hidden">
+                        {% if category.image %}
+                        <img src="{{ category.image }}" alt="{{ category.name }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                        {% else %}
+                        <div class="w-12 h-12 md:w-20 md:h-20 bg-gradient-to-br from-primary-500 to-primary-600 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <i class="fas fa-tshirt text-xl md:text-3xl text-white"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="p-3 md:p-5 text-center">
+                        <h3 class="font-bold text-gray-800 group-hover:text-primary-600 transition text-sm md:text-lg">{{ category.name }}</h3>
+                        <p class="text-xs md:text-sm text-gray-500 mt-0.5 md:mt-1">{{ category.product_count }} Products</p>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Featured Products -->
+{% if featured_products %}
+<section class="py-12 md:py-20 bg-dark-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 md:py-8">
+        <div class="text-center mb-8 md:mb-14">
+            <span class="inline-block bg-primary-500/20 text-primary-400 px-3 md:px-4 py-1.5 md:py-2 rounded-full text-xs md:text-sm font-semibold uppercase tracking-wide mb-3 md:mb-4">
+                <i class="fas fa-fire mr-2"></i>Hot Picks
+            </span>
+            <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-display font-bold text-white">FEATURED PRODUCTS</h2>
+            <p class="text-gray-400 mt-2 md:mt-4 text-sm md:text-lg">Handpicked favorites for champions</p>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6">
+            {% for product in featured_products %}
+            <div class="bg-dark-800 rounded-xl md:rounded-2xl overflow-hidden product-card border border-gray-700/50 hover:border-primary-500/50 group">
+                <a href="{{ url_for('shop.product_detail', slug=product.slug) }}">
+                    <div class="aspect-square bg-gray-800 relative overflow-hidden">
+                        <img src="{{ product.primary_image }}" alt="{{ product.name }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        {% if product.discount_percent > 0 %}
+                        <span class="absolute top-2 left-2 md:top-3 md:left-3 bg-primary-500 text-white text-[10px] md:text-xs px-2 md:px-3 py-0.5 md:py-1 rounded-full font-bold">
+                            -{{ product.discount_percent }}%
+                        </span>
+                        {% endif %}
+                        {% if not product.in_stock %}
+                        <div class="absolute inset-0 bg-black/70 flex items-center justify-center">
+                            <span class="text-white font-bold uppercase tracking-wide text-xs md:text-base">Sold Out</span>
+                        </div>
+                        {% endif %}
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    </div>
+                </a>
+                <div class="p-3 md:p-5">
+                    <a href="{{ url_for('shop.product_detail', slug=product.slug) }}" class="font-semibold text-white hover:text-primary-400 transition line-clamp-2 text-sm md:text-lg">{{ product.name }}</a>
+                    <div class="mt-2 md:mt-3 flex items-center justify-between">
+                        <div>
+                            <span class="text-lg md:text-2xl font-bold text-primary-400">{{ site_settings.currency_symbol }}{{ product.price }}</span>
+                            {% if product.compare_price %}
+                            <span class="text-xs md:text-sm text-gray-500 line-through ml-1 md:ml-2">{{ site_settings.currency_symbol }}{{ product.compare_price }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% if site_settings.orders_paused %}
+                    <div class="mt-3 md:mt-4 bg-red-500/10 border border-red-500/30 text-red-400 py-2 md:py-3 rounded-lg md:rounded-xl font-semibold text-center text-xs md:text-sm">
+                        <i class="fas fa-pause-circle mr-1"></i>Not Available
+                    </div>
+                    {% elif product.in_stock %}
+                    {% set has_required_custom_fields = product.custom_fields and product.custom_fields|selectattr('is_required')|list|length > 0 %}
+                    {% if has_required_custom_fields %}
+                    <a href="{{ url_for('shop.product_detail', slug=product.slug) }}" class="block w-full bg-gradient-to-r from-primary-500 to-primary-600 text-white py-2 md:py-3 rounded-lg md:rounded-xl font-semibold hover:from-primary-600 hover:to-primary-700 transition text-center mt-3 md:mt-4 text-xs md:text-base">
+                        <i class="fas fa-edit mr-1 md:mr-2"></i>Customize & Add
+                    </a>
+                    {% else %}
+                    <form action="{{ url_for('cart.add_to_cart') }}" method="POST" class="mt-3 md:mt-4">
+                        <input type="hidden" name="product_id" value="{{ product.id }}">
+                        <button type="submit" class="w-full bg-gradient-to-r from-primary-500 to-primary-600 text-white py-2 md:py-3 rounded-lg md:rounded-xl font-semibold hover:from-primary-600 hover:to-primary-700 transition flex items-center justify-center gap-1 md:gap-2 text-xs md:text-base">
+                            <i class="fas fa-cart-plus"></i>Add to Cart
+                        </button>
+                    </form>
+                    {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="text-center mt-8 md:mt-12">
+            <a href="{{ url_for('shop.index') }}" class="inline-flex items-center bg-transparent border-2 border-primary-500 text-primary-400 px-5 md:px-8 py-3 md:py-4 rounded-full font-bold uppercase tracking-wide hover:bg-primary-500 hover:text-white transition text-sm md:text-base">
+                View All Products
+                <i class="fas fa-arrow-right ml-2 md:ml-3"></i>
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Promo Banner -->
+<section class="py-12 md:py-20 bg-gradient-to-r from-primary-600 via-primary-700 to-primary-600 relative overflow-hidden">
+    <div class="absolute inset-0 sports-pattern"></div>
+    <div class="absolute top-0 right-0 w-48 md:w-96 h-48 md:h-96 bg-accent-500/20 rounded-full blur-3xl"></div>
+    <div class="absolute bottom-0 left-0 w-48 md:w-96 h-48 md:h-96 bg-primary-400/20 rounded-full blur-3xl"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
+            <div class="text-center md:text-left">
+                <span class="inline-block bg-white/20 text-white px-3 md:px-4 py-1.5 md:py-2 rounded-full text-xs md:text-sm font-semibold uppercase tracking-wide mb-4 md:mb-6">
+                    <i class="fas fa-percent mr-2"></i>Limited Time Offer
+                </span>
+                <h2 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-display font-bold text-white mb-4 md:mb-6 leading-tight">
+                    GET UP TO<br>
+                    <span class="text-accent-400">50% OFF</span>
+                </h2>
+                <p class="text-base md:text-xl text-primary-100 mb-6 md:mb-8">
+                    Don't miss out on our biggest sale of the season. Premium gear at unbeatable prices.
+                </p>
+                <a href="{{ url_for('shop.index') }}" class="inline-flex items-center bg-white text-primary-600 px-6 md:px-8 py-3 md:py-4 rounded-full font-bold text-base md:text-lg uppercase tracking-wide hover:bg-gray-100 transition shadow-xl">
+                    Shop the Sale
+                    <i class="fas fa-arrow-right ml-2 md:ml-3"></i>
+                </a>
+            </div>
+            <div class="hidden md:flex justify-center">
+                <div class="relative">
+                    <div class="w-56 md:w-72 h-56 md:h-72 bg-white/10 rounded-full flex items-center justify-center animate-pulse-glow">
+                        <div class="w-44 md:w-56 h-44 md:h-56 bg-white/10 rounded-full flex items-center justify-center">
+                            <div class="text-center">
+                                <div class="text-5xl md:text-7xl font-display font-bold text-white">50%</div>
+                                <div class="text-xl md:text-2xl font-bold text-accent-400 uppercase">OFF</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- New Arrivals -->
+{% if new_arrivals %}
+<section class="py-12 md:py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-8 md:mb-14">
+            <span class="inline-block bg-green-100 text-green-600 px-3 md:px-4 py-1.5 md:py-2 rounded-full text-xs md:text-sm font-semibold uppercase tracking-wide mb-3 md:mb-4">
+                <i class="fas fa-sparkles mr-2"></i>Just Dropped
+            </span>
+            <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-display font-bold text-gray-900">NEW ARRIVALS</h2>
+            <p class="text-gray-600 mt-2 md:mt-4 text-sm md:text-lg">Fresh gear straight from the finish line</p>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6">
+            {% for product in new_arrivals %}
+            <div class="bg-white rounded-xl md:rounded-2xl overflow-hidden product-card shadow-lg border border-gray-100 hover:border-primary-500/50 group">
+                <a href="{{ url_for('shop.product_detail', slug=product.slug) }}">
+                    <div class="aspect-square bg-gray-100 relative overflow-hidden">
+                        <img src="{{ product.primary_image }}" alt="{{ product.name }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        <span class="absolute top-2 left-2 md:top-3 md:left-3 bg-green-500 text-white text-[10px] md:text-xs px-2 md:px-3 py-0.5 md:py-1 rounded-full font-bold flex items-center">
+                            <i class="fas fa-bolt mr-1"></i>NEW
+                        </span>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    </div>
+                </a>
+                <div class="p-3 md:p-5">
+                    <a href="{{ url_for('shop.product_detail', slug=product.slug) }}" class="font-semibold text-gray-800 hover:text-primary-600 transition line-clamp-2 text-sm md:text-base">{{ product.name }}</a>
+                    <div class="mt-2 md:mt-3">
+                        <span class="text-lg md:text-xl font-bold text-primary-600">{{ site_settings.currency_symbol }}{{ product.price }}</span>
+                        {% if product.compare_price %}
+                        <span class="text-xs md:text-sm text-gray-400 line-through ml-1 md:ml-2">{{ site_settings.currency_symbol }}{{ product.compare_price }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Newsletter / CTA Section -->
+<section class="py-12 md:py-20 bg-gray-100">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <div class="bg-dark-900 rounded-2xl md:rounded-3xl p-6 sm:p-8 md:p-12 relative overflow-hidden">
+            <div class="absolute inset-0 sports-pattern"></div>
+            <div class="absolute top-0 right-0 w-32 md:w-64 h-32 md:h-64 bg-primary-500/20 rounded-full blur-3xl"></div>
+
+            <div class="relative z-10">
+                <span class="inline-flex items-center justify-center w-12 h-12 md:w-16 md:h-16 bg-gradient-to-br from-primary-500 to-accent-500 rounded-full mb-4 md:mb-6">
+                    <i class="fas fa-trophy text-xl md:text-2xl text-white"></i>
+                </span>
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-display font-bold text-white mb-3 md:mb-4">READY TO ELEVATE YOUR GAME?</h2>
+                <p class="text-gray-400 text-sm md:text-lg mb-6 md:mb-8 max-w-2xl mx-auto">
+                    Join thousands of athletes who trust AS Sportswear for their performance needs. Sign up and get 10% off your first order!
+                </p>
+                <div class="flex flex-col sm:flex-row gap-3 md:gap-4 justify-center">
+                    {% if not current_user.is_authenticated %}
+                    <a href="{{ url_for('auth.register') }}" class="bg-gradient-to-r from-primary-500 to-primary-600 text-white px-6 md:px-8 py-3 md:py-4 rounded-full font-bold uppercase tracking-wide hover:from-primary-600 hover:to-primary-700 transition shadow-lg text-sm md:text-base">
+                        Create Account
+                    </a>
+                    {% endif %}
+                    <a href="{{ url_for('shop.index') }}" class="border-2 border-gray-600 text-white px-6 md:px-8 py-3 md:py-4 rounded-full font-bold uppercase tracking-wide hover:border-primary-500 hover:text-primary-400 transition text-sm md:text-base">
+                        Start Shopping
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Blog Section -->
+{% if recent_posts %}
+<section class="py-12 md:py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-8 md:mb-14">
+            <span class="inline-block bg-blue-100 text-blue-600 px-3 md:px-4 py-1.5 md:py-2 rounded-full text-xs md:text-sm font-semibold uppercase tracking-wide mb-3 md:mb-4">
+                <i class="fas fa-newspaper mr-2"></i>Blog
+            </span>
+            <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-display font-bold text-gray-900">LATEST UPDATES</h2>
+            <p class="text-gray-600 mt-2 md:mt-4 text-sm md:text-lg">Tips, news, and insights from the sports world</p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-8">
+            {% for post in recent_posts %}
+            <article class="bg-white rounded-xl md:rounded-2xl shadow-lg overflow-hidden product-card border border-gray-100 hover:border-primary-500/50 group">
+                <a href="{{ url_for('blog.post_detail', slug=post.slug) }}">
+                    {% if post.featured_image %}
+                    <div class="h-40 md:h-56 overflow-hidden">
+                        <img src="{{ post.featured_image }}" alt="{{ post.title }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                    </div>
+                    {% else %}
+                    <div class="h-40 md:h-56 bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center">
+                        <i class="fas fa-newspaper text-3xl md:text-5xl text-white/50"></i>
+                    </div>
+                    {% endif %}
+                </a>
+                <div class="p-4 md:p-6">
+                    <div class="flex items-center text-xs md:text-sm text-gray-500 mb-2 md:mb-3">
+                        <span class="flex items-center">
+                            <i class="far fa-calendar mr-1 md:mr-2"></i>
+                            {{ post.published_at.strftime('%B %d, %Y') if post.published_at else '' }}
+                        </span>
+                        <span class="mx-2 md:mx-3">|</span>
+                        <span class="flex items-center">
+                            <i class="far fa-clock mr-1 md:mr-2"></i>
+                            {{ post.reading_time }} min read
+                        </span>
+                    </div>
+                    <a href="{{ url_for('blog.post_detail', slug=post.slug) }}" class="text-base md:text-xl font-bold text-gray-800 hover:text-primary-600 transition line-clamp-2">{{ post.title }}</a>
+                    <p class="text-gray-600 mt-2 md:mt-3 line-clamp-2 md:line-clamp-3 text-sm md:text-base">{{ post.excerpt or post.content[:150] }}</p>
+                    <a href="{{ url_for('blog.post_detail', slug=post.slug) }}" class="inline-flex items-center mt-3 md:mt-4 text-primary-600 font-semibold hover:text-primary-700 group text-sm md:text-base">
+                        Read More
+                        <i class="fas fa-arrow-right ml-2 group-hover:translate-x-1 transition-transform"></i>
+                    </a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+
+        <div class="text-center mt-8 md:mt-12">
+            <a href="{{ url_for('blog.index') }}" class="inline-flex items-center border-2 border-primary-500 text-primary-600 px-5 md:px-8 py-3 md:py-4 rounded-full font-bold uppercase tracking-wide hover:bg-primary-500 hover:text-white transition text-sm md:text-base">
+                View All Posts
+                <i class="fas fa-arrow-right ml-2 md:ml-3"></i>
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Brand Trust Badges -->
+<section class="py-8 md:py-12 bg-gray-50 border-t border-gray-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-4 md:mb-8">
+            <p class="text-gray-500 uppercase tracking-wide text-xs md:text-sm font-semibold">Trusted by Athletes Worldwide</p>
+        </div>
+        <div class="flex flex-wrap justify-center items-center gap-6 md:gap-12 opacity-60">
+            <div class="flex items-center space-x-1 md:space-x-2 text-xl md:text-3xl font-display font-bold text-gray-400">
+                <i class="fas fa-running"></i><span>RUNNERS</span>
+            </div>
+            <div class="flex items-center space-x-1 md:space-x-2 text-xl md:text-3xl font-display font-bold text-gray-400">
+                <i class="fas fa-dumbbell"></i><span>LIFTERS</span>
+            </div>
+            <div class="flex items-center space-x-1 md:space-x-2 text-xl md:text-3xl font-display font-bold text-gray-400 hidden sm:flex">
+                <i class="fas fa-futbol"></i><span>PLAYERS</span>
+            </div>
+            <div class="flex items-center space-x-1 md:space-x-2 text-xl md:text-3xl font-display font-bold text-gray-400 hidden sm:flex">
+                <i class="fas fa-biking"></i><span>CYCLISTS</span>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Banner Slider Functions
+var currentSlide = 0;
+var totalSlides = document.querySelectorAll('.banner-slide').length;
+var autoSlideInterval;
+
+function showSlide(index) {
+    var slides = document.querySelectorAll('.banner-slide');
+    var dots = document.querySelectorAll('.banner-dot');
+
+    if (slides.length === 0) return;
+
+    if (index >= totalSlides) currentSlide = 0;
+    if (index < 0) currentSlide = totalSlides - 1;
+
+    slides.forEach(function(slide) {
+        slide.classList.remove('active');
+    });
+    dots.forEach(function(dot) {
+        dot.classList.remove('active');
+    });
+
+    slides[currentSlide].classList.add('active');
+    if (dots[currentSlide]) {
+        dots[currentSlide].classList.add('active');
+    }
+}
+
+function nextSlide() {
+    currentSlide++;
+    showSlide(currentSlide);
+    resetAutoSlide();
+}
+
+function prevSlide() {
+    currentSlide--;
+    showSlide(currentSlide);
+    resetAutoSlide();
+}
+
+function goToSlide(index) {
+    currentSlide = index;
+    showSlide(currentSlide);
+    resetAutoSlide();
+}
+
+function startAutoSlide() {
+    if (totalSlides > 1) {
+        autoSlideInterval = setInterval(function() {
+            currentSlide++;
+            showSlide(currentSlide);
+        }, 5000);
+    }
+}
+
+function resetAutoSlide() {
+    clearInterval(autoSlideInterval);
+    startAutoSlide();
+}
+
+// Start auto-slide on page load
+if (totalSlides > 1) {
+    startAutoSlide();
+}
+</script>
+{% endblock %}
